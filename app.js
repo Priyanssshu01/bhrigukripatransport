@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Encode message for URL
             const encodedMessage = encodeURIComponent(waMessage);
-            const waNumber = '916205684301'; // Target number: +91 6205684301
+            const waNumber = '919128195216'; // Target number: +91 9128195216
             
             // Construct the final API URL
             const waURL = `https://wa.me/${waNumber}?text=${encodedMessage}`;
