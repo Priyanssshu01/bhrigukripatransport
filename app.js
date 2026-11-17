@@ -172,6 +172,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            // Validate DPDP Act 2023 Required Service Consent
+            const serviceConsent = document.getElementById('dpdpServiceConsent');
+            if (serviceConsent && !serviceConsent.checked) {
+                alert('Please provide consent for logistics quote processing under the DPDP Act, 2023 to proceed.');
+                serviceConsent.focus();
+                return;
+            }
+
+            // Capture Marketing Ads Preference Choice (Opt-In vs Opt-Out)
+            const marketingConsent = document.getElementById('dpdpMarketingConsent');
+            const marketingAccepted = marketingConsent && marketingConsent.checked;
+
             // Build WhatsApp message
             let waMessage = `*Bhrigu Kripa Transport - Quote Inquiry*\n\n`;
             waMessage += `*Client Name:* ${name}\n`;
@@ -183,6 +195,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (description) {
                 waMessage += `*Details/Description:* ${description}\n`;
             }
+            waMessage += `\n*--- DPDP Act, 2023 Consent Record ---*\n`;
+            waMessage += `*Data Processing Consent:* Granted (Transport Quote & Dispatch)\n`;
+            waMessage += `*Marketing Ads Preference:* ${marketingAccepted ? 'OPTED IN (Promotions & Updates Allowed)' : 'OPTED OUT (No Marketing Ads/Messages)'}\n`;
             waMessage += `\n_Submitted via Bhrigu Kripa Transport website._`;
 
             // Encode message for URL
@@ -219,4 +234,71 @@ document.addEventListener('DOMContentLoaded', () => {
         el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
         revealObserver.observe(el);
     });
+
+    // 8. DPDP Act 2023 Modal & Floating Consent Banner
+    const dpdpModal = document.getElementById('dpdpModal');
+    const closeDpdpModalBtn = document.getElementById('closeDpdpModalBtn');
+    const acknowledgeDpdpBtn = document.getElementById('acknowledgeDpdpBtn');
+    const dpdpModalBackdrop = document.getElementById('dpdpModalBackdrop');
+    const openDpdpModalBtns = document.querySelectorAll('.open-dpdp-modal-btn');
+    const dpdpBanner = document.getElementById('dpdpBanner');
+    const bannerAcceptBtn = document.getElementById('bannerAcceptBtn');
+
+    const openModal = () => {
+        if (dpdpModal) {
+            dpdpModal.classList.add('active');
+            dpdpModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+    };
+
+    const closeModal = () => {
+        if (dpdpModal) {
+            dpdpModal.classList.remove('active');
+            dpdpModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+    };
+
+    openDpdpModalBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal();
+        });
+    });
+
+    if (closeDpdpModalBtn) closeDpdpModalBtn.addEventListener('click', closeModal);
+    if (dpdpModalBackdrop) dpdpModalBackdrop.addEventListener('click', closeModal);
+    if (acknowledgeDpdpBtn) {
+        acknowledgeDpdpBtn.addEventListener('click', () => {
+            closeModal();
+            dismissBanner();
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dpdpModal && dpdpModal.classList.contains('active')) {
+            closeModal();
+        }
+    });
+
+    // Floating Banner Dismissal & Persistence
+    const dismissBanner = () => {
+        if (dpdpBanner) {
+            dpdpBanner.classList.remove('visible');
+            dpdpBanner.classList.add('dismissed');
+            localStorage.setItem('dpdpConsentDismissed', 'true');
+        }
+    };
+
+    if (bannerAcceptBtn) {
+        bannerAcceptBtn.addEventListener('click', dismissBanner);
+    }
+
+    // Show floating banner if not previously dismissed
+    if (dpdpBanner && localStorage.getItem('dpdpConsentDismissed') !== 'true') {
+        setTimeout(() => {
+            dpdpBanner.classList.add('visible');
+        }, 1000);
+    }
 });

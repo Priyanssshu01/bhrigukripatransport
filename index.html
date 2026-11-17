@@ -457,6 +457,61 @@
                                 <textarea id="cargoDescription" rows="3" placeholder="E.g., Structural Steel channels, 12 meters length, requires open body truck."></textarea>
                             </div>
                             
+                            <!-- DPDP Act 2023 Consumer Notice & Consent Checklist -->
+                            <div class="dpdp-compliance-card">
+                                <div class="dpdp-card-header">
+                                    <svg class="dpdp-shield-icon" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                                    </svg>
+                                    <div>
+                                        <h4 class="dpdp-card-title">DPDP Act, 2023 — Consumer Data Notice</h4>
+                                        <p class="dpdp-card-subtitle">Digital Personal Data Protection Act compliance</p>
+                                    </div>
+                                </div>
+                                <div class="dpdp-card-body">
+                                    <p class="dpdp-info-text">
+                                        <strong>Information Collected:</strong> Name, Contact Number, Pickup &amp; Drop Locations, Cargo Specifications.
+                                    </p>
+                                    <p class="dpdp-info-text">
+                                        <strong>Purpose of Collection:</strong> Exclusively for vehicle availability check, freight tariff estimation, and transport dispatch communication.
+                                    </p>
+                                    <p class="dpdp-info-text">
+                                        <strong>Your Rights:</strong> Under DPDP Act 2023, you have the right to access, correct, erase your data, or withdraw consent at any time. We never sell your data to third parties.
+                                        <a href="javascript:void(0)" class="dpdp-modal-trigger open-dpdp-modal-btn">Read Full Privacy Notice &amp; Rights &rarr;</a>
+                                    </p>
+                                </div>
+
+                                <div class="dpdp-consent-checklist">
+                                    <!-- Mandatory Service Consent -->
+                                    <label class="dpdp-checkbox-label required-consent">
+                                        <input type="checkbox" id="dpdpServiceConsent" required checked>
+                                        <span class="dpdp-checkbox-custom"></span>
+                                        <span class="dpdp-checkbox-text">
+                                            <strong>Required:</strong> I consent to Bhrigu Kripa Transport processing my contact and cargo details solely to calculate freight rates and coordinate transport dispatch as per DPDP Act, 2023. *
+                                        </span>
+                                    </label>
+
+                                    <!-- Marketing / Promotional Ads Checklist (Unbundled & Optional) -->
+                                    <div class="dpdp-marketing-box">
+                                        <div class="dpdp-marketing-header">
+                                            <span class="dpdp-badge">Consumer Checklist</span>
+                                            <span class="dpdp-badge-desc">Marketing &amp; Promotional Ads Preference</span>
+                                        </div>
+                                        <label class="dpdp-checkbox-label optional-consent">
+                                            <input type="checkbox" id="dpdpMarketingConsent">
+                                            <span class="dpdp-checkbox-custom"></span>
+                                            <span class="dpdp-checkbox-text">
+                                                <strong>Marketing / Promotional Updates:</strong> Yes, I want to receive vehicle availability alerts, discount freight rates, and festival logistics offers via WhatsApp / SMS / Call.
+                                            </span>
+                                        </label>
+                                        <p class="dpdp-optout-note">
+                                            <svg viewBox="0 0 24 24" fill="currentColor" class="dpdp-mini-icon"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                                            <strong>No Ads Choice:</strong> If you leave this box <em>unmarked</em>, you will NOT receive any marketing ads or promotional calls/messages. You can withdraw your consent anytime by contacting our Grievance Officer.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
                             <button type="submit" class="btn btn-primary btn-full btn-glow">
                                 <svg class="icon-inline" viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M12.031 2c-5.502 0-9.969 4.468-9.969 9.97 0 1.761.461 3.479 1.336 5l-1.4 5.125 5.25-1.375c1.479.807 3.146 1.234 4.848 1.234 5.502 0 9.969-4.467 9.969-9.97 0-5.503-4.467-9.97-9.969-9.97zm5.829 14.288c-.244.693-1.427 1.353-1.956 1.442-.486.082-1.121.144-3.238-.727-2.71-1.112-4.449-3.876-4.582-4.053-.135-.178-1.095-1.458-1.095-2.781s.693-1.968.937-2.228c.244-.26.529-.325.706-.325.176 0 .353.003.504.01.162.008.379-.062.593.45.244.58.835 2.034.908 2.181.072.148.12.32.02.518-.099.2-.148.324-.296.496-.148.173-.311.385-.444.516-.148.148-.303.31-.13.607.172.297.764 1.258 1.634 2.032.112.996 1.962 1.632 2.259 1.762.296.13.469.109.643-.092.173-.201.741-.861.939-1.157.198-.297.396-.248.669-.148.273.099 1.734.817 2.032.965.297.148.496.222.569.346.073.125.073.722-.171 1.415z"/>
@@ -561,9 +616,22 @@
                         <li><a href="#contact">Contact</a></li>
                     </ul>
                 </div>
+
+                <div class="footer-legal-box">
+                    <h4>Data Protection (DPDP 2023)</h4>
+                    <ul>
+                        <li><a href="javascript:void(0)" class="open-dpdp-modal-btn">Privacy Notice &amp; Rights</a></li>
+                        <li><a href="javascript:void(0)" class="open-dpdp-modal-btn">Marketing Consent Choices</a></li>
+                        <li><a href="javascript:void(0)" class="open-dpdp-modal-btn">Grievance Redressal</a></li>
+                    </ul>
+                    <div class="dpdp-compliance-badge">
+                        <svg viewBox="0 0 24 24" fill="currentColor" class="badge-shield-icon"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                        <span>DPDP Act, 2023 Compliant</span>
+                    </div>
+                </div>
                 
                 <div class="footer-gst-box">
-                    <h4>Legitimacy & Registration</h4>
+                    <h4>Legitimacy &amp; Registration</h4>
                     <div class="gst-tag">
                         <span class="gst-title">GSTIN NO:</span>
                         <span class="gst-number">20AKAPJ3435E1ZY</span>
@@ -573,11 +641,117 @@
             </div>
             
             <div class="footer-bottom">
-                <p>&copy; 2026 Bhrigu Kripa Transport. All Rights Reserved. | Heavy Logistics Services, Dhanbad, Jharkhand</p>
+                <p>&copy; 2026 Bhrigu Kripa Transport. All Rights Reserved. | DPDP Act, 2023 Compliant Logistics | Dhanbad, Jharkhand</p>
                 <div class="dev-tag">Professional Single-Page Logistics Design</div>
             </div>
         </div>
     </footer>
+
+    <!-- DPDP Act 2023 Privacy & Consumer Rights Modal -->
+    <div id="dpdpModal" class="dpdp-modal" aria-hidden="true" role="dialog" aria-labelledby="dpdpModalTitle">
+        <div class="dpdp-modal-backdrop" id="dpdpModalBackdrop"></div>
+        <div class="dpdp-modal-dialog">
+            <div class="dpdp-modal-header">
+                <div class="dpdp-modal-header-brand">
+                    <svg class="dpdp-modal-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                    </svg>
+                    <div>
+                        <h3 id="dpdpModalTitle">Consumer Privacy Notice &amp; Data Rights</h3>
+                        <p class="dpdp-law-tag">In compliance with Digital Personal Data Protection Act (DPDP Act), 2023, India</p>
+                    </div>
+                </div>
+                <button type="button" class="dpdp-modal-close" id="closeDpdpModalBtn" aria-label="Close Privacy Notice">&times;</button>
+            </div>
+            
+            <div class="dpdp-modal-body">
+                <div class="dpdp-law-summary">
+                    <p><strong>Bhrigu Kripa Transport</strong> (operating as "Data Fiduciary") is committed to protecting the privacy, confidentiality, and autonomy of every consumer, client, and visitor ("Data Principal") under the provisions of the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>.</p>
+                </div>
+
+                <div class="dpdp-section">
+                    <h4>1. Data Fiduciary Identity &amp; Contact Details</h4>
+                    <p><strong>Entity Name:</strong> Bhrigu Kripa Transport</p>
+                    <p><strong>GSTIN:</strong> 20AKAPJ3435E1ZY</p>
+                    <p><strong>Head Office:</strong> Khilkanali, PO - Bhitia, Govindpur, Dhanbad, Jharkhand</p>
+                    <p><strong>Branch Office:</strong> G.T. Road, Kowabandh, Govindpur, Dhanbad - 828109, Jharkhand</p>
+                    <p><strong>Official Email:</strong> <a href="mailto:bhrigukripatransport.india@gmail.com">bhrigukripatransport.india@gmail.com</a></p>
+                    <p><strong>Dispatcher Helplines:</strong> <a href="tel:+919572832737">+91 9572832737</a> / <a href="tel:+919128195216">+91 9128195216</a></p>
+                </div>
+
+                <div class="dpdp-section">
+                    <h4>2. What Personal Information We Collect &amp; Why</h4>
+                    <ul>
+                        <li><strong>Contact Details:</strong> Your Name, Mobile Phone Number, Business/Firm Name.</li>
+                        <li><strong>Transport Inquiry Details:</strong> Loading Source City, Delivery Destination City, Approximate Weight (4 MT to 100 MT), and Material/Cargo Description.</li>
+                        <li><strong>Specified Purpose:</strong> Collected exclusively for freight tariff calculation, vehicle availability matching (e.g. 4-10 MT light commercial, 10-25 MT medium, 25-100 MT heavy trailers), driver dispatch coordination, GST/e-way bill documentation, and responding to your direct transport quote inquiry.</li>
+                    </ul>
+                </div>
+
+                <div class="dpdp-section">
+                    <h4>3. Marketing, Promotional Ads &amp; Your Choice (Opt-In / Opt-Out)</h4>
+                    <p>Under Section 6 of the DPDP Act 2023, we enforce <strong>unbundled, voluntary consent</strong>:</p>
+                    <ul>
+                        <li>We do <strong>NOT</strong> send promotional advertisements, unsolicited marketing offers, or commercial bulk messages unless you have explicitly chosen to opt-in via our marketing checklist.</li>
+                        <li>Your request for a transport quote or booking is <strong>never conditional</strong> upon agreeing to receive marketing communications.</li>
+                        <li>If you choose to receive marketing updates, you can withdraw your consent anytime by replying "STOP" on WhatsApp or emailing our Grievance Officer.</li>
+                    </ul>
+                </div>
+
+                <div class="dpdp-section">
+                    <h4>4. Your Rights as a Consumer / Data Principal (Sections 11–14 of DPDP Act 2023)</h4>
+                    <ul>
+                        <li><strong>Right to Access Information (Section 11):</strong> You may request a summary of your personal data processed by us and the identities of transport drivers/partners with whom it was shared for transit execution.</li>
+                        <li><strong>Right to Correction &amp; Erasure (Section 12):</strong> You can request correction of inaccurate data, completion of incomplete records, or permanent erasure of your personal data once the transportation service is fulfilled.</li>
+                        <li><strong>Right of Grievance Redressal (Section 13):</strong> You have a statutory right to register a grievance with our designated Grievance Officer.</li>
+                        <li><strong>Right to Nominate (Section 14):</strong> You have the right to nominate an individual to exercise your rights in the event of death or incapacity.</li>
+                        <li><strong>Right to Withdraw Consent:</strong> You have the absolute right to withdraw consent at any stage with the same ease with which consent was given.</li>
+                    </ul>
+                </div>
+
+                <div class="dpdp-section">
+                    <h4>5. Data Retention &amp; Security Standards</h4>
+                    <p>Inquiry and contact details are stored securely and retained only for the duration necessary to satisfy freight dispatch contracts and statutory Indian taxation/GST compliance. We do not sell, rent, or trade your personal information to any third party.</p>
+                </div>
+
+                <div class="dpdp-section dpdp-grievance-highlight">
+                    <h4>6. Designated Grievance Redressal Officer</h4>
+                    <p>For any privacy queries, data access requests, deletion demands, or complaints under DPDP Act 2023, contact our Grievance Officer:</p>
+                    <div class="dpdp-officer-card">
+                        <p><strong>Designation:</strong> Data Protection &amp; Grievance Redressal Officer</p>
+                        <p><strong>Officer Name:</strong> Priyanshu Sharma</p>
+                        <p><strong>Organization:</strong> Bhrigu Kripa Transport</p>
+                        <p><strong>Email:</strong> <a href="mailto:bhrigukripatransport.india@gmail.com?subject=DPDP%20Act%20Grievance%20Request">bhrigukripatransport.india@gmail.com</a></p>
+                        <p><strong>Direct Contact:</strong> <a href="tel:+919572832737">+91 9572832737</a></p>
+                        <p><strong>Address:</strong> G.T. Road, Kowabandh, Govindpur, Dhanbad - 828109, Jharkhand</p>
+                        <p><strong>Resolution Timeline:</strong> Grievance acknowledgment within 48 hours; resolution within 7 working days.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dpdp-modal-footer">
+                <button type="button" class="btn btn-primary" id="acknowledgeDpdpBtn">I Understand My Rights</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating DPDP Act 2023 Notice Banner -->
+    <div id="dpdpBanner" class="dpdp-floating-banner" aria-live="polite">
+        <div class="dpdp-banner-content">
+            <div class="dpdp-banner-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                </svg>
+            </div>
+            <div class="dpdp-banner-text">
+                <strong>DPDP Act, 2023 Notice:</strong> We collect your cargo details solely to calculate freight quotes and dispatch vehicles. You have complete control over marketing ads, data access, and right to deletion.
+            </div>
+            <div class="dpdp-banner-actions">
+                <button type="button" class="btn btn-sm btn-outline-dpdp open-dpdp-modal-btn" id="bannerLearnMoreBtn">Learn More &amp; Rights</button>
+                <button type="button" class="btn btn-sm btn-primary" id="bannerAcceptBtn">Accept &amp; Continue</button>
+            </div>
+        </div>
+    </div>
 
     <!-- WhatsApp Floating Action Button -->
     <a href="https://wa.me/919128195216?text=Hello%20Bhrigu%20Kripa%20Transport.%20I%20visited%20your%20website%20and%20want%20to%20inquire%20about%20cargo%20transport." class="whatsapp-floating-btn" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">

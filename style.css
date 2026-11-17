@@ -1497,8 +1497,8 @@ body.dark-theme .map-iframe-container {
 
 .footer-top {
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr 1fr;
-    gap: 48px;
+    grid-template-columns: 1.2fr 0.7fr 1fr 1fr;
+    gap: 36px;
     margin-bottom: 40px;
 }
 
@@ -1569,6 +1569,70 @@ body.dark-theme .map-iframe-container {
 .footer-quick-links ul a:hover {
     color: var(--accent-saffron);
     transform: translateX(3px);
+}
+
+.footer-legal-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-legal-box h4 {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+    position: relative;
+    padding-bottom: 8px;
+    color: #FFFFFF;
+}
+
+.footer-legal-box h4::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 30px;
+    height: 2px;
+    background-color: var(--accent-saffron);
+}
+
+.footer-legal-box ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.footer-legal-box ul a {
+    font-size: 0.9rem;
+    color: #D1D1D6;
+    text-decoration: none;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.footer-legal-box ul a:hover {
+    color: var(--accent-saffron);
+    transform: translateX(3px);
+}
+
+.dpdp-compliance-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(46, 213, 115, 0.12);
+    border: 1px solid rgba(46, 213, 115, 0.35);
+    color: #2ed573;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    width: fit-content;
+}
+
+.badge-shield-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
 }
 
 .footer-gst-box {
@@ -1848,5 +1912,449 @@ body.dark-theme .map-iframe-container {
     .whatsapp-icon {
         width: 26px;
         height: 26px;
+    }
+}
+
+/* ==========================================================================
+   DPDP Act 2023 - Data Protection, Consumer Awareness & Consent Styling
+   ========================================================================== */
+
+/* Form Compliance Card */
+.dpdp-compliance-card {
+    margin: 20px 0 24px 0;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    transition: var(--transition-smooth);
+}
+
+.dpdp-compliance-card:hover {
+    border-color: rgba(255, 107, 0, 0.4);
+}
+
+.dpdp-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.dpdp-shield-icon {
+    width: 26px;
+    height: 26px;
+    color: var(--accent-saffron);
+    flex-shrink: 0;
+}
+
+.dpdp-card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.dpdp-card-subtitle {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.dpdp-card-body {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.dpdp-info-text {
+    margin-bottom: 6px;
+}
+
+.dpdp-info-text strong {
+    color: var(--text-primary);
+}
+
+.dpdp-modal-trigger {
+    color: var(--accent-saffron);
+    text-decoration: underline;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-block;
+    margin-top: 4px;
+    transition: var(--transition-smooth);
+}
+
+.dpdp-modal-trigger:hover {
+    color: var(--accent-saffron-hover);
+}
+
+/* Checklist & Consent Options */
+.dpdp-consent-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dpdp-checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.dpdp-checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-saffron);
+    margin-top: 2px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.required-consent {
+    padding: 10px 12px;
+    border-radius: 6px;
+    background-color: rgba(255, 107, 0, 0.06);
+    border: 1px dashed rgba(255, 107, 0, 0.35);
+}
+
+.required-consent strong {
+    color: var(--accent-saffron);
+}
+
+.dpdp-marketing-box {
+    padding: 14px 14px 10px 14px;
+    border-radius: 8px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.dpdp-marketing-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.dpdp-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: var(--accent-saffron);
+    color: #FFFFFF;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dpdp-badge-desc {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.dpdp-optout-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+    line-height: 1.4;
+}
+
+.dpdp-optout-note strong {
+    color: var(--text-secondary);
+}
+
+.dpdp-mini-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--accent-saffron);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* DPDP Full Notice Modal */
+.dpdp-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.dpdp-modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.dpdp-modal-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+}
+
+.dpdp-modal-dialog {
+    position: relative;
+    width: 92%;
+    max-width: 740px;
+    max-height: 86vh;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+    z-index: 10;
+}
+
+.dpdp-modal.active .dpdp-modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.dpdp-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-tertiary);
+}
+
+.dpdp-modal-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.dpdp-modal-icon {
+    width: 32px;
+    height: 32px;
+    color: var(--accent-saffron);
+    flex-shrink: 0;
+}
+
+.dpdp-modal-header h3 {
+    font-size: 1.15rem;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.dpdp-law-tag {
+    font-size: 0.74rem;
+    color: var(--accent-saffron);
+    font-weight: 600;
+}
+
+.dpdp-modal-close {
+    background: transparent;
+    border: none;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+    padding: 0 4px;
+}
+
+.dpdp-modal-close:hover {
+    color: var(--accent-saffron);
+}
+
+.dpdp-modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.dpdp-modal-body h4 {
+    color: var(--text-primary);
+    font-size: 0.96rem;
+    margin-bottom: 8px;
+    margin-top: 16px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 4px;
+}
+
+.dpdp-modal-body p {
+    margin-bottom: 10px;
+}
+
+.dpdp-modal-body ul {
+    margin-left: 20px;
+    margin-bottom: 14px;
+}
+
+.dpdp-modal-body li {
+    margin-bottom: 6px;
+}
+
+.dpdp-modal-body strong {
+    color: var(--text-primary);
+}
+
+.dpdp-modal-body a {
+    color: var(--accent-saffron);
+    text-decoration: underline;
+}
+
+.dpdp-law-summary {
+    background-color: rgba(255, 107, 0, 0.08);
+    border-left: 3px solid var(--accent-saffron);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 18px;
+}
+
+.dpdp-officer-card {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 10px;
+}
+
+.dpdp-officer-card p {
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+}
+
+.dpdp-modal-footer {
+    padding: 14px 24px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-tertiary);
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Floating DPDP Banner */
+.dpdp-floating-banner {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(160%);
+    width: calc(100% - 40px);
+    max-width: 900px;
+    z-index: 9998;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--accent-saffron);
+    border-radius: 12px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+    padding: 14px 20px;
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+}
+
+.dpdp-floating-banner.visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+.dpdp-floating-banner.dismissed {
+    display: none !important;
+}
+
+.dpdp-banner-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.dpdp-banner-icon {
+    width: 24px;
+    height: 24px;
+    color: var(--accent-saffron);
+    flex-shrink: 0;
+}
+
+.dpdp-banner-text {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    flex: 1;
+}
+
+.dpdp-banner-text strong {
+    color: var(--text-primary);
+}
+
+.dpdp-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.btn-sm {
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    border-radius: 6px;
+}
+
+.btn-outline-dpdp {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition-smooth);
+}
+
+.btn-outline-dpdp:hover {
+    border-color: var(--accent-saffron);
+    color: var(--accent-saffron);
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+    .dpdp-banner-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .dpdp-banner-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    
+    .dpdp-modal-dialog {
+        width: 95%;
+        max-height: 90vh;
+    }
+    
+    .dpdp-modal-header {
+        padding: 14px 18px;
+    }
+    
+    .dpdp-modal-body {
+        padding: 18px;
     }
 }
