@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin &amp; Digital Challan Portal | Bhrigu Kripa Transport</title>
+    <link rel="icon" type="image/png" href="bhrigu_rishi.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <!-- 1. Password / PIN Lock Screen -->
+    <div id="loginScreen" class="lock-screen-wrapper">
+        <div class="lock-card">
+            <div class="lock-logo-wrapper">
+                <img src="bhrigu_rishi.png" alt="Bhrigu Kripa Transport" class="lock-logo">
+            </div>
+            <h2>Bhrigu Kripa Transport</h2>
+            <p class="lock-subtitle">Authorized Admin &amp; Challan Portal</p>
+            
+            <form id="loginForm" class="lock-form" autocomplete="off">
+                <div class="pin-input-group">
+                    <label for="adminPin">Enter Security Passcode</label>
+                    <div class="pin-field-wrapper">
+                        <input type="password" id="adminPin" maxlength="8" placeholder="••••" required autofocus autocomplete="current-password">
+                        <button type="button" id="togglePinVis" class="pin-vis-btn" aria-label="Toggle Passcode Visibility">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginError" class="login-error-msg" style="display: none;">
+                    Invalid Passcode. Please try again.
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    <span>Unlock Portal</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+
+                <div class="lock-footer-info">
+                    <span>🔒 Protected by Cloudflare &amp; Encrypted Session</span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Main Admin Dashboard (Hidden until unlocked) -->
+    <div id="adminApp" class="admin-app-wrapper" style="display: none;">
+        <!-- Top Navigation -->
+        <header class="admin-header">
+            <div class="admin-header-container">
+                <div class="admin-brand">
+                    <img src="bhrigu_rishi.png" alt="Logo" class="admin-logo-img">
+                    <div>
+                        <h1>Bhrigu Kripa Transport</h1>
+                        <span class="admin-badge">Admin &amp; Bilty Desk</span>
+                    </div>
+                </div>
+                
+                <div class="admin-header-actions">
+                    <div class="cloud-sync-status" id="cloudStatusIndicator" title="Cloud Sync Active">
+                        <span class="sync-dot"></span>
+                        <span class="sync-text" id="syncStatusText">Cloud Synced</span>
+                    </div>
+
+                    <a href="index.html" class="btn btn-outline btn-sm" target="_blank">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon-sm"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        <span>View Website</span>
+                    </a>
+
+                    <button id="logoutBtn" class="btn btn-danger btn-sm">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon-sm"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body Container -->
+        <main class="admin-main">
+            <div class="admin-container">
+                <!-- Summary Stats Bar -->
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-saffron">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 8h-1V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 17.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm12 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM17 12V9.5h2.5l1.88 2.5H17z"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-title">Total Challans</span>
+                            <span class="stat-number" id="statTotalCount">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-blue">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-title">In Transit</span>
+                            <span class="stat-number" id="statInTransit">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-green">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-title">Delivered</span>
+                            <span class="stat-number" id="statDelivered">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-gold">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-title">Total Freight</span>
+                            <span class="stat-number" id="statTotalFreight">₹0</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Actions & Search Toolbar -->
+                <section class="toolbar-section">
+                    <div class="toolbar-left">
+                        <button id="openNewChallanBtn" class="btn btn-primary btn-glow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>Create New Challan / Bilty</span>
+                        </button>
+
+                        <button id="cloudBackupBtn" class="btn btn-outline" title="Export JSON backup to keep your records 100% safe">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon-sm"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span>Backup All</span>
+                        </button>
+                    </div>
+
+                    <div class="toolbar-right">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="searchInput" placeholder="Search by Truck No, Challan No, Party, City...">
+                        </div>
+                        <select id="statusFilter" class="filter-select">
+                            <option value="ALL">All Status</option>
+                            <option value="BOOKED">Booked</option>
+                            <option value="IN_TRANSIT">In Transit</option>
+                            <option value="DELIVERED">Delivered</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Challans List Table -->
+                <section class="challan-list-section">
+                    <div class="table-responsive">
+                        <table class="challan-table">
+                            <thead>
+                                <tr>
+                                    <th>Challan No.</th>
+                                    <th>Date</th>
+                                    <th>Truck No.</th>
+                                    <th>Route (From ➔ To)</th>
+                                    <th>Consignor (Party)</th>
+                                    <th>Weight</th>
+                                    <th>Freight (₹)</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="challanTableBody">
+                                <!-- Populated dynamically by admin.js -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <h3>No Challans Found</h3>
+                        <p>Click "Create New Challan / Bilty" above to issue your first transport consignment note.</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- 3. Modal: Create / Edit Challan Form -->
+    <div id="challanModal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalTitle">New Consignment Note / Challan (LR)</h2>
+                    <p class="modal-subtitle">Official Bhrigu Kripa Transport Carriage Document</p>
+                </div>
+                <button type="button" id="closeModalBtn" class="modal-close-btn">&times;</button>
+            </div>
+
+            <form id="challanForm" class="modal-body">
+                <input type="hidden" id="challanId">
+
+                <!-- Row 1: Document Meta -->
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="challanNumber">Challan / LR No. *</label>
+                        <input type="text" id="challanNumber" required placeholder="BKT-2026-001">
+                    </div>
+                    <div class="form-group">
+                        <label for="challanDate">Date *</label>
+                        <input type="date" id="challanDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ewayBillNo">E-Way Bill Number</label>
+                        <input type="text" id="ewayBillNo" placeholder="E.g., 231456789012">
+                    </div>
+                </div>
+
+                <!-- Row 2: Vehicle & Driver -->
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="vehicleNo">Vehicle / Truck No. *</label>
+                        <input type="text" id="vehicleNo" required placeholder="E.g., JH-10-AB-1234">
+                    </div>
+                    <div class="form-group">
+                        <label for="driverName">Driver Name</label>
+                        <input type="text" id="driverName" placeholder="E.g., Ramesh Yadav">
+                    </div>
+                    <div class="form-group">
+                        <label for="driverPhone">Driver Mobile No.</label>
+                        <input type="tel" id="driverPhone" placeholder="E.g., 9876543210">
+                    </div>
+                </div>
+
+                <!-- Row 3: Route -->
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="fromCity">From (Loading Location) *</label>
+                        <input type="text" id="fromCity" required placeholder="E.g., Dhanbad, Jharkhand">
+                    </div>
+                    <div class="form-group">
+                        <label for="toCity">To (Delivery Destination) *</label>
+                        <input type="text" id="toCity" required placeholder="E.g., Kolkata, West Bengal">
+                    </div>
+                </div>
+
+                <!-- Row 4: Consignor & Consignee -->
+                <div class="parties-grid">
+                    <div class="party-box">
+                        <h4>Consignor (Sender / Bhejne Wala)</h4>
+                        <div class="form-group">
+                            <label for="consignorName">Consignor Name / Firm *</label>
+                            <input type="text" id="consignorName" required placeholder="Company / Party Name">
+                        </div>
+                        <div class="form-group">
+                            <label for="consignorGst">Consignor GSTIN</label>
+                            <input type="text" id="consignorGst" placeholder="E.g., 20XXXXX1234X1ZX">
+                        </div>
+                        <div class="form-group">
+                            <label for="consignorAddress">Address / Phone</label>
+                            <input type="text" id="consignorAddress" placeholder="Address, City, Phone">
+                        </div>
+                    </div>
+
+                    <div class="party-box">
+                        <h4>Consignee (Receiver / Paane Wala)</h4>
+                        <div class="form-group">
+                            <label for="consigneeName">Consignee Name / Firm *</label>
+                            <input type="text" id="consigneeName" required placeholder="Company / Party Name">
+                        </div>
+                        <div class="form-group">
+                            <label for="consigneeGst">Consignee GSTIN</label>
+                            <input type="text" id="consigneeGst" placeholder="E.g., 19XXXXX1234X1ZX">
+                        </div>
+                        <div class="form-group">
+                            <label for="consigneeAddress">Address / Phone</label>
+                            <input type="text" id="consigneeAddress" placeholder="Address, City, Phone">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 5: Goods Details -->
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="materialDesc">Material / Cargo Description *</label>
+                        <input type="text" id="materialDesc" required placeholder="E.g., TMT Bars, Steel Plates, Machinery">
+                    </div>
+                    <div class="form-group">
+                        <label for="packagesCount">Packages / No. of Articles</label>
+                        <input type="text" id="packagesCount" placeholder="E.g., 50 Bundles / Loose">
+                    </div>
+                    <div class="form-group">
+                        <label for="cargoWeight">Weight (Metric Tons / Kgs) *</label>
+                        <input type="text" id="cargoWeight" required placeholder="E.g., 22.5 MT">
+                    </div>
+                </div>
+
+                <!-- Row 6: Financials -->
+                <div class="form-grid-4">
+                    <div class="form-group">
+                        <label for="totalFreight">Total Freight (₹) *</label>
+                        <input type="number" id="totalFreight" required placeholder="45000">
+                    </div>
+                    <div class="form-group">
+                        <label for="advancePaid">Advance Paid (₹)</label>
+                        <input type="number" id="advancePaid" placeholder="15000" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="balanceAmount">Balance Due (₹)</label>
+                        <input type="number" id="balanceAmount" readonly placeholder="30000">
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentBasis">Payment Basis</label>
+                        <select id="paymentBasis">
+                            <option value="TO PAY">To Pay (At Destination)</option>
+                            <option value="PAID">Paid in Full</option>
+                            <option value="TO BE BILLED">To Be Billed (Account)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Row 7: Status & Notes -->
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="challanStatus">Status</label>
+                        <select id="challanStatus">
+                            <option value="BOOKED">Booked / Loading</option>
+                            <option value="IN_TRANSIT" selected>In Transit (On Highway)</option>
+                            <option value="DELIVERED">Delivered</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="specialRemarks">Special Instructions / Remarks</label>
+                        <input type="text" id="specialRemarks" placeholder="E.g., Unload only during daytime; Goods insured by party.">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="cancelModalBtn" class="btn btn-outline">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-glow">Save &amp; Generate Challan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Printable Transport Challan / Bilty Sheet (A4 Layout) -->
+    <div id="printSheet" class="printable-challan-wrapper">
+        <div class="bilty-container">
+            <!-- Header -->
+            <div class="bilty-header">
+                <div class="bilty-brand-col">
+                    <img src="bhrigu_rishi.png" alt="Bhrigu Rishi" class="bilty-logo">
+                    <div class="bilty-company-info">
+                        <h2>BHRIGU KRIPA TRANSPORT</h2>
+                        <p class="bilty-tagline">FLEET OWNERS &amp; PAN-INDIA LOGISTICS OPERATORS</p>
+                        <p class="bilty-address"><strong>Branch:</strong> G.T. Road, Kowabandh, Govindpur, Dhanbad - 828109 (Jharkhand)</p>
+                        <p class="bilty-address"><strong>Head Office:</strong> Khilkanali, PO - Bhitia, Govindpur, Dhanbad</p>
+                        <p class="bilty-contact"><strong>Mob:</strong> +91 9572832737, +91 9128195216 | <strong>Email:</strong> bhrigukripatransport.india@gmail.com</p>
+                    </div>
+                </div>
+                <div class="bilty-meta-col">
+                    <div class="bilty-title-badge">CONSIGNMENT NOTE / BILTY</div>
+                    <div class="bilty-meta-row">
+                        <span><strong>GSTIN:</strong> 20AKAPJ3435E1ZY</span>
+                    </div>
+                    <div class="bilty-meta-row">
+                        <span><strong>LR / Challan No:</strong> <span id="printChallanNo" class="highlight-code">---</span></span>
+                    </div>
+                    <div class="bilty-meta-row">
+                        <span><strong>Date:</strong> <span id="printDate">---</span></span>
+                    </div>
+                    <div class="bilty-meta-row">
+                        <span><strong>E-Way Bill:</strong> <span id="printEway">---</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Route & Vehicle Bar -->
+            <div class="bilty-section-row bilty-route-bar">
+                <div><strong>VEHICLE / TRUCK NO:</strong> <span id="printTruckNo" class="val-bold">---</span></div>
+                <div><strong>DRIVER:</strong> <span id="printDriver">---</span></div>
+                <div><strong>FROM:</strong> <span id="printFrom" class="val-bold">---</span></div>
+                <div><strong>TO:</strong> <span id="printTo" class="val-bold">---</span></div>
+            </div>
+
+            <!-- Parties Grid -->
+            <div class="bilty-parties-grid">
+                <div class="bilty-party-cell">
+                    <div class="party-tag">CONSIGNOR (SENDER)</div>
+                    <div class="party-data">
+                        <div class="party-title" id="printConsignorName">---</div>
+                        <div><strong>GSTIN:</strong> <span id="printConsignorGst">---</span></div>
+                        <div><strong>Address:</strong> <span id="printConsignorAddr">---</span></div>
+                    </div>
+                </div>
+                <div class="bilty-party-cell">
+                    <div class="party-tag">CONSIGNEE (RECEIVER)</div>
+                    <div class="party-data">
+                        <div class="party-title" id="printConsigneeName">---</div>
+                        <div><strong>GSTIN:</strong> <span id="printConsigneeGst">---</span></div>
+                        <div><strong>Address:</strong> <span id="printConsigneeAddr">---</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goods Details Table -->
+            <table class="bilty-goods-table">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">No. of Pkgs</th>
+                        <th style="width: 50%;">Description of Goods / Material</th>
+                        <th style="width: 20%;">Actual Weight</th>
+                        <th style="width: 20%;">Freight Basis</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="printPkgs">---</td>
+                        <td id="printMaterial" class="val-bold">---</td>
+                        <td id="printWeight" class="val-bold">---</td>
+                        <td id="printPaymentBasis">---</td>
+                    </tr>
+                    <tr class="empty-filler">
+                        <td>&nbsp;</td>
+                        <td><small id="printRemarks">Remarks: ---</small></td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Financials & Terms -->
+            <div class="bilty-bottom-grid">
+                <div class="bilty-terms-col">
+                    <h4>Terms &amp; Conditions of Carriage:</h4>
+                    <ol>
+                        <li>Goods are carried at Owner’s / Consignor’s risk. Company is not liable for leakage, natural calamity, or transit hazards.</li>
+                        <li>Transit insurance of cargo must be insured by the consignor/consignee.</li>
+                        <li>Demurrage charges applicable if vehicle is detained over 24 hours at loading/unloading points.</li>
+                        <li>Subject to Dhanbad jurisdiction only.</li>
+                    </ol>
+                </div>
+                
+                <div class="bilty-calc-col">
+                    <div class="calc-row">
+                        <span>Total Freight:</span>
+                        <strong id="printTotalFreight">₹0</strong>
+                    </div>
+                    <div class="calc-row">
+                        <span>Advance Paid:</span>
+                        <span id="printAdvancePaid">₹0</span>
+                    </div>
+                    <div class="calc-row balance-row">
+                        <span>Balance Amount:</span>
+                        <strong id="printBalanceDue">₹0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Signatures -->
+            <div class="bilty-signatures-row">
+                <div class="sig-box">
+                    <div class="sig-line"></div>
+                    <p>Consignor / Agent Signature</p>
+                </div>
+                <div class="sig-box">
+                    <div class="sig-line"></div>
+                    <p>Driver / Carrier Signature</p>
+                </div>
+                <div class="sig-box seal-box">
+                    <div class="official-seal-tag">For BHRIGU KRIPA TRANSPORT</div>
+                    <div class="sig-line"></div>
+                    <p>Authorized Dispatcher Signatory</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="admin.js"></script>
+</body>
+</html>
