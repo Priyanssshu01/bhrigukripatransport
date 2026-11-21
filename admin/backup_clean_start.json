@@ -1,0 +1,54 @@
+{
+  "version": "2.0",
+  "exportDate": "2026-11-18T19:20:00.000Z",
+  "bilties": [],
+  "skippedNumbers": [],
+  "parties": [],
+  "vehicles": [],
+  "settings": {
+    "companyName": "Bhrigu Kripa Transport",
+    "memoTitle": "FREIGHT SETTLEMENT MEMO",
+    "taglines": [
+      "All Subject to Dhanbad Jurisdiction",
+      "TRANSPORT CONTRACTOR & COMMISSION AGENT",
+      "ALL INDIA SERVICE AVAILABLE"
+    ],
+    "headOffice": "At- Khilkanali, P.O.- Bhitia, Govindpur, Dhanbad - 828109",
+    "branchOffice": "G.T.Road, Kowabandh, Govindpur-828109, Dhanbad (Jharkhand)",
+    "gstin": "20AKAPJ3435E1ZY",
+    "phones": [
+      "9576195216",
+      "9572832737",
+      "9128195216"
+    ],
+    "email": "bhrigukripatransport.india@gmail.com",
+    "website": "https://bhrigukripatransport.com/",
+    "bankDetails": "A/c No: 201003618876 | IFSC: INDB0000873 | Bank: IndusInd Bank | Branch: Govindpur",
+    "highlightBankBox": true,
+    "logoPath": "assets/logo.png",
+    "truckPath": "assets/truck.png",
+    "logoPrintMode": "color",
+    "startingChallanNo": 101,
+    "defaultPaymentType": "TO PAY",
+    "defaultRisk": "OWNER'S RISK",
+    "defaultShortageOptions": [
+      "upto 300 / 200 / 100 Kgs. not disputable",
+      "upto 300 Kgs. not disputable",
+      "upto 200 Kgs. not disputable",
+      "upto 100 Kgs. not disputable",
+      "No Shortage Allowed",
+      "As per weighbridge slip"
+    ],
+    "defaultShortage": "upto 300 / 200 / 100 Kgs. not disputable",
+    "termsAndConditions": [
+      "1. We shall not be responsible for the intimation regarding non delivery of materials after 30 days.",
+      "2. Company or Lorry Driver and Owner is not responsible for leakage, breakage and damage of goods.",
+      "3. During after challan is signed till the delivery of goods in satisfactory condition the total risk, what ever will be on truck owner and his driver after challan is signed by any of them."
+    ],
+    "copies": [
+      { "id": 1, "code": "transporter", "title": "TRANSPORTER / OFFICE COPY", "tintClass": "copy-transporter", "printColor": "#fff1f2" },
+      { "id": 2, "code": "driver", "title": "DRIVER / VEHICLE COPY", "tintClass": "copy-driver", "printColor": "#fefce8" },
+      { "id": 3, "code": "consignor", "title": "CONSIGNOR COPY", "tintClass": "copy-consignor", "printColor": "#f0f9ff" }
+    ]
+  }
+}

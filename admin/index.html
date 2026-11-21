@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bhrigu Kripa Transport - Freight Settlement Memo</title>
+  
+  <!-- Print Stylesheet for exact A4 Landscape 3 Copies printing -->
+  <link rel="stylesheet" href="css/print.css">
+  <!-- Interactive App Styling -->
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Standalone client-side PDF export libraries (offline cached / CDN fallback) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Top App Navigation Bar -->
+  <header class="app-header no-print">
+    <div class="brand-section">
+      <div class="brand-icon">
+        <img src="assets/logo.png" alt="BKT" onerror="this.src=''; this.innerText='BKT'">
+      </div>
+      <div class="brand-text">
+        <h1>Bhrigu Kripa Transport</h1>
+        <p>Freight Settlement Memo (Bilty / Challan) System</p>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <div class="challan-pill">
+        Next Challan: <span id="header-next-challan">101</span>
+      </div>
+      <a href="index.html" class="nav-btn active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        New Bilty
+      </a>
+      <a href="history.html" class="nav-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        History &amp; Search
+      </a>
+      <a href="settings.html" class="nav-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+      <button type="button" class="nav-btn" id="btn-header-backup" title="Take a full offline backup now" style="background:#f0fdf4; color:#15803d; border-color:#bbf7d0;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Backup Now
+      </button>
+    </div>
+  </header>
+
+  <!-- Backup Reminder Banner -->
+  <div id="backup-reminder-banner" class="backup-reminder-banner no-print" style="display:none;">
+    <span>⚠️ <strong>Backup Reminder:</strong> You have saved documents without a recent backup. Keep your transport records safe by saving a copy to your computer.</span>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button type="button" class="btn btn-sm btn-primary" id="btn-banner-backup">💾 Backup Now</button>
+      <button type="button" class="btn btn-sm btn-outline" id="btn-dismiss-reminder" title="Dismiss for now">✕</button>
+    </div>
+  </div>
+
+
+
+  <!-- Mobile Screen Switcher -->
+  <div class="mobile-view-toggle no-print">
+    <button type="button" class="btn btn-primary" id="btn-toggle-editor">📝 Edit Form</button>
+    <button type="button" class="btn btn-secondary" id="btn-toggle-preview">👁️ Live Preview</button>
+  </div>
+
+  <!-- Workspace Container: Form on Left, Live Preview on Right -->
+  <div class="workspace-container">
+    
+    <!-- LEFT: Form Editor Pane -->
+    <div class="editor-pane no-print">
+      <div class="pane-header">
+        <div class="pane-title">
+          <span id="editor-pane-title">🚚 Freight Memo Entry Form</span>
+        </div>
+        <div class="action-cluster-right">
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-print-test-page" title="Prints 1 test document marked TEST without saving or using a number">
+            📄 Print Test Page
+          </button>
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-mark-manual-modal" title="Skip or record a number used manually">
+            ✍️ Mark Manual Pad / CN No.
+          </button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-reset-form" title="Clear form for a new document">
+            🔄 New
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Inputs Scroll Area -->
+      <form id="bilty-form" class="form-scroll-area" autocomplete="off" onsubmit="return false;">
+
+        <!-- Section 1: Challan No, Date, Route -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <span>1. Challan &amp; Route Information</span>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="field-challan-no">
+                <span>Challan No. <span class="required">*</span></span>
+                <button type="button" id="btn-unlock-number" class="btn btn-sm btn-outline" style="padding: 1px 6px; font-size:11px;">Change Number</button>
+              </label>
+              <div class="challan-input-group">
+                <input type="number" id="field-challan-no" class="form-control" readonly required>
+              </div>
+              <div id="challan-warning-hint" class="form-hint">Next available number. No clash detected.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-date">Date <span class="required">*</span></label>
+              <input type="date" id="field-date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="field-from">FROM (Origin) <span class="required">*</span></label>
+              <input type="text" id="field-from" class="form-control" placeholder="e.g. Dhanbad / Govindpur" required list="route-suggestions">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-to">TO (Destination) <span class="required">*</span></label>
+              <input type="text" id="field-to" class="form-control" placeholder="e.g. Kolkata / Patna / Ranchi" required list="route-suggestions">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Consignor, Consignee & Address -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <span>2. Consignor &amp; Consignee (Parties)</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-consignor">Name of Consignor <span class="required">*</span></label>
+            <input type="text" id="field-consignor" class="form-control" placeholder="Sender / Consignor Name" required list="party-suggestions">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-consignee">Name of Consignee</label>
+            <input type="text" id="field-consignee" class="form-control" placeholder="Receiver / Consignee Name" list="party-suggestions">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-address">Delivery Address / Destination</label>
+            <input type="text" id="field-address" class="form-control" placeholder="Complete address / delivery site">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-party-gstin">Party GSTIN (Optional)</label>
+            <input type="text" id="field-party-gstin" class="form-control" placeholder="Leave blank if unregistered" maxlength="15" style="text-transform: uppercase;">
+            <div class="form-hint">Optional: 15-character Party GSTIN (leave blank if unregistered)</div>
+          </div>
+        </div>
+
+        <!-- Section 3: Description of Goods & Freight -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <span>3. Goods &amp; Freight Settlement</span>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-add-goods-row">+ Add Item Row</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-one-truck-load">One Truck Load (Main Commodity)</label>
+            <input type="text" id="field-one-truck-load" class="form-control" placeholder="e.g. TMT Bars / Coal / Cement / Industrial Machinery">
+          </div>
+
+          <div id="goods-items-container">
+            <!-- Dynamic extra commodity rows appear here -->
+          </div>
+
+          <div class="form-grid-2" style="margin-top: 8px;">
+            <div class="form-group">
+              <label class="form-label" for="field-shortage">Shortage Clause</label>
+              <select id="field-shortage" class="form-control">
+                <option value="upto 300 / 200 / 100 Kgs. not disputable">upto 300 / 200 / 100 Kgs. not disputable</option>
+                <option value="upto 300 Kgs. not disputable">upto 300 Kgs. not disputable</option>
+                <option value="upto 200 Kgs. not disputable">upto 200 Kgs. not disputable</option>
+                <option value="upto 100 Kgs. not disputable">upto 100 Kgs. not disputable</option>
+                <option value="No Shortage Allowed">No Shortage Allowed</option>
+                <option value="As per weighbridge slip">As per weighbridge slip</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-octroi">Octroi Value / Remarks</label>
+              <input type="text" id="field-octroi" class="form-control" placeholder="Leave blank for handwriting dotted line">
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top: 8px;">
+            <div class="form-group">
+              <label class="form-label" for="field-advance">Advance Paid (₹)</label>
+              <input type="number" id="field-advance" class="form-control" placeholder="e.g. 5000">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-guarantee-charge">Guarantee Charge (₹)</label>
+              <input type="number" id="field-guarantee-charge" class="form-control" placeholder="e.g. 500">
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top: 8px;">
+            <div class="form-group">
+              <label class="form-label" for="field-freight">Freight Amount (₹)</label>
+              <input type="number" id="field-freight" class="form-control" placeholder="e.g. 45000" style="font-size:15px; font-weight:700;">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-actual-weight">Actual Weight</label>
+              <input type="text" id="field-actual-weight" class="form-control" placeholder="e.g. 24.500 MT / 500 Bags">
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top: 8px;">
+            <div class="form-group">
+              <label class="form-label" for="field-payment-type">Payment Type</label>
+              <select id="field-payment-type" class="form-control">
+                <option value="TO PAY" selected>TO PAY</option>
+                <option value="PAID">PAID</option>
+                <option value="TO BE BILLED">TO BE BILLED</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-risk">Risk</label>
+              <input type="text" id="field-risk" class="form-control" value="OWNER'S RISK">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Vehicle & Owner Details -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <span>4. Truck &amp; Owner Details</span>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="field-truck-no">Truck No. <span class="required">*</span></label>
+              <input type="text" id="field-truck-no" class="form-control" placeholder="e.g. JH10AN1234" list="truck-suggestions" style="text-transform: uppercase; font-weight:700;">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-owner-name">Owner's Name</label>
+              <input type="text" id="field-owner-name" class="form-control" placeholder="Truck Owner Name">
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top: 8px;">
+            <div class="form-group">
+              <label class="form-label" for="field-owner-address">Owner's Address</label>
+              <input type="text" id="field-owner-address" class="form-control" placeholder="Owner City / Address">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-owner-phone">Owner's Ph. No.</label>
+              <input type="tel" id="field-owner-phone" class="form-control" placeholder="10-digit mobile" maxlength="10">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Driver Details -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <span>5. Driver Details</span>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="field-driver-name">Driver's Name</label>
+              <input type="text" id="field-driver-name" class="form-control" placeholder="Driver Full Name">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-driver-license">Driver's L. No. (License)</label>
+              <input type="text" id="field-driver-license" class="form-control" placeholder="e.g. DL-1420110012345" style="text-transform: uppercase;">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 8px;">
+            <label class="form-label" for="field-driver-address">Driver's Address</label>
+            <input type="text" id="field-driver-address" class="form-control" placeholder="Driver Village / City">
+          </div>
+        </div>
+
+      </form>
+
+      <!-- Sticky Action Bar at Bottom of Form -->
+      <div class="editor-bottom-bar no-print">
+        <div class="action-cluster-left">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-save-bilty">
+            💾 Save Bilty
+          </button>
+        </div>
+        
+        <div class="action-cluster-right">
+          <button type="button" class="btn btn-secondary" id="btn-print-single-modal" title="Choose which copy to print">
+            🖨️ Single Copy...
+          </button>
+          <button type="button" class="btn btn-success btn-lg" id="btn-print-all" title="Prints all 3 copies on 3 separate A4 landscape pages">
+            🖨️ Print All 3 Copies (Ctrl+P)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Live Print Preview Pane -->
+    <div class="preview-pane">
+      <div class="preview-toolbar no-print">
+        <div class="copy-tabs">
+          <button type="button" class="copy-tab-btn active" data-copy="all">All 3 Copies</button>
+          <button type="button" class="copy-tab-btn" data-copy="transporter">1. Office Copy (Pink)</button>
+          <button type="button" class="copy-tab-btn" data-copy="driver">2. Driver Copy (Yellow)</button>
+          <button type="button" class="copy-tab-btn" data-copy="consignor">3. Consignor Copy (Blue)</button>
+        </div>
+
+        <div class="preview-actions">
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-download-pdf">
+            📥 Download PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Print Safety Tip -->
+      <div class="print-tip-banner no-print">
+        💡 <strong>Before you print:</strong> Turn ON <u>"Background graphics"</u> in the print dialog &bull; Paper size: <strong>A4</strong> &bull; Orientation: <strong>Landscape</strong> &bull; Margins: <strong>Default / None</strong> &bull; Scale: <strong>100%</strong>
+      </div>
+
+      <!-- Preview Sheets Container -->
+      <div class="preview-scroll-area">
+        <div class="print-area-wrapper" id="preview-copies-container">
+          <!-- Live rendered copies injected here -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal: Print Single Copy -->
+  <div class="modal-overlay no-print" id="modal-print-single">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Select Copy to Print</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modal-print-single')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 14px; color:var(--text-muted);">Choose which individual copy of this Bilty you want to print on A4 landscape:</p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button type="button" class="btn btn-secondary" style="justify-content:flex-start; padding:12px;" onclick="triggerPrintSingleCopy('transporter')">
+            <span style="display:inline-block; width:16px; height:16px; background:#fce7f3; border:1px solid #f472b6; border-radius:3px; margin-right:8px;"></span>
+            <strong>1. TRANSPORTER / OFFICE COPY</strong>
+          </button>
+          <button type="button" class="btn btn-secondary" style="justify-content:flex-start; padding:12px;" onclick="triggerPrintSingleCopy('driver')">
+            <span style="display:inline-block; width:16px; height:16px; background:#fef9c3; border:1px solid #facc15; border-radius:3px; margin-right:8px;"></span>
+            <strong>2. DRIVER / VEHICLE COPY</strong>
+          </button>
+          <button type="button" class="btn btn-secondary" style="justify-content:flex-start; padding:12px;" onclick="triggerPrintSingleCopy('consignor')">
+            <span style="display:inline-block; width:16px; height:16px; background:#e0f2fe; border:1px solid #38bdf8; border-radius:3px; margin-right:8px;"></span>
+            <strong>3. CONSIGNOR COPY</strong>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-print-single')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Mark Manual Pad Number as Used -->
+  <div class="modal-overlay no-print" id="modal-mark-manual">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Mark Number as Used Manually</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modal-mark-manual')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 12px; color:var(--text-muted);">
+          If a bilty was hand-written on the physical paper pad while offline or away from the computer, record its Challan Number here. The software will permanently skip it to prevent number clashes.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="manual-skip-number" id="manual-skip-label">Challan Number to Skip</label>
+          <input type="number" id="manual-skip-number" class="form-control" style="font-size:16px; font-weight:bold;">
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label class="form-label" for="manual-skip-reason">Reason / Remarks</label>
+          <input type="text" id="manual-skip-reason" class="form-control" value="Written on physical pad">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-mark-manual')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="handleMarkNumberUsedManually()">Confirm &amp; Skip Number</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <!-- Autocomplete Suggestions Datalists -->
+  <datalist id="party-suggestions"></datalist>
+  <datalist id="truck-suggestions"></datalist>
+  <datalist id="route-suggestions">
+    <option value="Dhanbad">
+    <option value="Govindpur">
+    <option value="Ranchi">
+    <option value="Jamshedpur">
+    <option value="Bokaro">
+    <option value="Giridih">
+    <option value="Kolkata">
+    <option value="Durgapur">
+    <option value="Asansol">
+    <option value="Patna">
+    <option value="Muzaffarpur">
+    <option value="Cuttack">
+    <option value="Raipur">
+  </datalist>
+
+  <!-- Application Logic Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/number-to-words.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
