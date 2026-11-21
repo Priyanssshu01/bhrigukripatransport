@@ -12,7 +12,8 @@
   
   <!-- Standalone client-side PDF export libraries (offline cached / CDN fallback) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Security PIN Authentication (PIN: 0142) -->
+  <script src="js/auth.js"></script>
 </head>
 <body>
 
@@ -421,10 +422,15 @@
     <option value="Raipur">
   </datalist>
 
+  <!-- Firebase Real-time Multi-Device Sync SDK (100% Free) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  
   <!-- Application Logic Scripts -->
   <script src="js/config.js"></script>
   <script src="js/number-to-words.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/cloud-sync.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

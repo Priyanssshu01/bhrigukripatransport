@@ -46,6 +46,15 @@ function loadSettingsUI() {
   }
   checkLogoResolution(logoPreview);
 
+  // Cloud Sync
+  if (typeof BKT_CLOUD !== "undefined") {
+    const cloudCfg = BKT_CLOUD.getConfig();
+    const urlInput = document.getElementById("cloud-db-url");
+    if (urlInput && cloudCfg && cloudCfg.databaseURL) {
+      urlInput.value = cloudCfg.databaseURL;
+    }
+  }
+
   renderSkippedNumbersTable();
 }
 
@@ -191,6 +200,40 @@ function setupSettingsEventListeners() {
       alert("Confirmation mismatch. Nothing was deleted.");
     }
   });
+
+  // Cloud Sync Connect / Save
+  const btnSaveCloud = document.getElementById("btn-save-cloud-sync");
+  if (btnSaveCloud) {
+    btnSaveCloud.addEventListener("click", () => {
+      const url = (document.getElementById("cloud-db-url").value || "").trim();
+      if (!url) {
+        alert("Please enter your Firebase Database URL (e.g. https://your-project-default-rtdb.firebaseio.com)");
+        return;
+      }
+      if (typeof BKT_CLOUD !== "undefined") {
+        BKT_CLOUD.saveConfig({
+          enabled: true,
+          databaseURL: url
+        });
+        showToast("☁️ Cloud Sync enabled! Connecting...", "success");
+        setTimeout(() => location.reload(), 1000);
+      }
+    });
+  }
+
+  // Cloud Sync Disconnect
+  const btnDisconnectCloud = document.getElementById("btn-disconnect-cloud");
+  if (btnDisconnectCloud) {
+    btnDisconnectCloud.addEventListener("click", () => {
+      if (confirm("Disable multi-device cloud sync? Your local bilties will remain safe on this device.")) {
+        if (typeof BKT_CLOUD !== "undefined") {
+          BKT_CLOUD.saveConfig({ enabled: false, databaseURL: "" });
+          showToast("Cloud sync disabled. Operating in local mode.", "info");
+          setTimeout(() => location.reload(), 800);
+        }
+      }
+    });
+  }
 }
 
 function renderSkippedNumbersTable() {

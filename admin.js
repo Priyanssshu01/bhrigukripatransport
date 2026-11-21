@@ -12,62 +12,87 @@
     const STORAGE_KEY = 'bkt_challans_v1';
     const CLOUD_SYNC_KEY = 'bkt_cloud_sync_timestamp';
 
+    // Rate Limiting Security: Max 5 failed attempts per 10 minutes
+    const MAX_FAILED_ATTEMPTS = 5;
+    const LOCKOUT_MINUTES = 10;
+    const LOCKOUT_MS = LOCKOUT_MINUTES * 60 * 1000;
+    const ATTEMPTS_KEY = 'bkt_pin_failed_attempts';
+    const LOCKOUT_KEY = 'bkt_pin_lockout_until';
+    const WINDOW_START_KEY = 'bkt_pin_window_start';
+    let lockoutTimer = null;
+
     // DOM Elements - Login
     const loginScreen = document.getElementById('loginScreen');
     const loginForm = document.getElementById('loginForm');
     const adminPinInput = document.getElementById('adminPin');
     const loginError = document.getElementById('loginError');
     const togglePinVis = document.getElementById('togglePinVis');
+    const unlockSubmitBtn = loginForm ? loginForm.querySelector('button[type="submit"]') : null;
     const adminApp = document.getElementById('adminApp');
     const logoutBtn = document.getElementById('logoutBtn');
 
-    // DOM Elements - Dashboard
-    const challanTableBody = document.getElementById('challanTableBody');
-    const emptyState = document.getElementById('emptyState');
-    const searchInput = document.getElementById('searchInput');
-    const statusFilter = document.getElementById('statusFilter');
-    const openNewChallanBtn = document.getElementById('openNewChallanBtn');
-    const cloudBackupBtn = document.getElementById('cloudBackupBtn');
-    const syncStatusText = document.getElementById('syncStatusText');
+    // Rate Limiter Helpers
+    function getRemainingLockoutTime() {
+        const lockoutUntil = parseInt(localStorage.getItem(LOCKOUT_KEY) || '0', 10);
+        const now = Date.now();
+        if (lockoutUntil && now < lockoutUntil) {
+            return Math.ceil((lockoutUntil - now) / 1000); // seconds remaining
+        }
+        return 0;
+    }
 
-    // DOM Elements - Stats
-    const statTotalCount = document.getElementById('statTotalCount');
-    const statInTransit = document.getElementById('statInTransit');
-    const statDelivered = document.getElementById('statDelivered');
-    const statTotalFreight = document.getElementById('statTotalFreight');
+    function checkLockoutStatus() {
+        const remainingSeconds = getRemainingLockoutTime();
+        if (remainingSeconds > 0) {
+            applyLockoutUI(remainingSeconds);
+            return true;
+        } else {
+            clearLockoutUI();
+            return false;
+        }
+    }
 
-    // DOM Elements - Modal Form
-    const challanModal = document.getElementById('challanModal');
-    const challanForm = document.getElementById('challanForm');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const cancelModalBtn = document.getElementById('cancelModalBtn');
-    const modalTitle = document.getElementById('modalTitle');
+    function applyLockoutUI(remainingSeconds) {
+        if (adminPinInput) adminPinInput.disabled = true;
+        if (unlockSubmitBtn) unlockSubmitBtn.disabled = true;
+        loginError.style.display = 'block';
 
-    // Form Fields
-    const fieldId = document.getElementById('challanId');
-    const fieldChallanNo = document.getElementById('challanNumber');
-    const fieldDate = document.getElementById('challanDate');
-    const fieldEway = document.getElementById('ewayBillNo');
-    const fieldVehicle = document.getElementById('vehicleNo');
-    const fieldDriver = document.getElementById('driverName');
-    const fieldDriverPhone = document.getElementById('driverPhone');
-    const fieldFrom = document.getElementById('fromCity');
-    const fieldTo = document.getElementById('toCity');
-    const fieldConsignorName = document.getElementById('consignorName');
-    const fieldConsignorGst = document.getElementById('consignorGst');
-    const fieldConsignorAddr = document.getElementById('consignorAddress');
-    const fieldConsigneeName = document.getElementById('consigneeName');
-    const fieldConsigneeGst = document.getElementById('consigneeGst');
-    const fieldConsigneeAddr = document.getElementById('consigneeAddress');
-    const fieldMaterial = document.getElementById('materialDesc');
-    const fieldPkgs = document.getElementById('packagesCount');
-    const fieldWeight = document.getElementById('cargoWeight');
-    const fieldTotalFreight = document.getElementById('totalFreight');
-    const fieldAdvance = document.getElementById('advancePaid');
-    const fieldBalance = document.getElementById('balanceAmount');
-    const fieldPaymentBasis = document.getElementById('paymentBasis');
-    const fieldStatus = document.getElementById('challanStatus');
-    const fieldRemarks = document.getElementById('specialRemarks');
+        const updateMessage = (sec) => {
+            const mins = Math.floor(sec / 60);
+            const s = sec % 60;
+            const timeStr = `${mins}:${s < 10 ? '0' : ''}${s}`;
+            loginError.innerHTML = `⚠️ <strong>Security Lockout:</strong> 5 failed attempts reached.<br>Portal access locked for 10 minutes.<br>Please wait: <strong>${timeStr}</strong>`;
+        };
+
+        updateMessage(remainingSeconds);
+
+        if (lockoutTimer) clearInterval(lockoutTimer);
+        let secLeft = remainingSeconds;
+        lockoutTimer = setInterval(() => {
+            secLeft--;
+            if (secLeft <= 0) {
+                clearInterval(lockoutTimer);
+                clearLockoutUI();
+            } else {
+                updateMessage(secLeft);
+            }
+        }, 1000);
+    }
+
+    function clearLockoutUI() {
+        if (lockoutTimer) clearInterval(lockoutTimer);
+        localStorage.removeItem(LOCKOUT_KEY);
+        localStorage.removeItem(ATTEMPTS_KEY);
+        localStorage.removeItem(WINDOW_START_KEY);
+        if (adminPinInput) {
+            adminPinInput.disabled = false;
+            adminPinInput.value = '';
+            adminPinInput.focus();
+        }
+        if (unlockSubmitBtn) unlockSubmitBtn.disabled = false;
+        loginError.style.display = 'none';
+        loginError.textContent = '';
+    }
 
     // 2. Authentication Flow
     function checkAuth() {
@@ -79,27 +104,58 @@
         } else {
             loginScreen.style.display = 'flex';
             adminApp.style.display = 'none';
-            if (adminPinInput) adminPinInput.focus();
+            checkLockoutStatus();
+            if (adminPinInput && !adminPinInput.disabled) adminPinInput.focus();
         }
     }
 
     if (loginForm) {
         loginForm.addEventListener('submit', function (e) {
             e.preventDefault();
+
+            // Check if already locked out
+            if (checkLockoutStatus()) {
+                return;
+            }
+
+            const now = Date.now();
+            let windowStart = parseInt(localStorage.getItem(WINDOW_START_KEY) || '0', 10);
+            let failedAttempts = parseInt(localStorage.getItem(ATTEMPTS_KEY) || '0', 10);
+
+            // Reset attempt counter if the 10-minute sliding window has passed
+            if (!windowStart || (now - windowStart) > LOCKOUT_MS) {
+                windowStart = now;
+                failedAttempts = 0;
+                localStorage.setItem(WINDOW_START_KEY, windowStart.toString());
+            }
+
             const enteredPin = (adminPinInput.value || '').trim();
 
             if (enteredPin === MASTER_PASSCODE) {
+                // Success: clear rate limiter
+                clearLockoutUI();
                 sessionStorage.setItem(AUTH_KEY, 'true');
                 localStorage.setItem(AUTH_KEY, 'true'); // Persist for convenience
-                loginError.style.display = 'none';
                 loginScreen.style.display = 'none';
                 adminApp.style.display = 'flex';
                 adminPinInput.value = '';
                 loadChallans();
             } else {
-                loginError.style.display = 'block';
-                adminPinInput.value = '';
-                adminPinInput.focus();
+                // Failure: Increment counter
+                failedAttempts++;
+                localStorage.setItem(ATTEMPTS_KEY, failedAttempts.toString());
+
+                if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
+                    const lockoutUntil = now + LOCKOUT_MS;
+                    localStorage.setItem(LOCKOUT_KEY, lockoutUntil.toString());
+                    applyLockoutUI(LOCKOUT_MINUTES * 60);
+                } else {
+                    const remaining = MAX_FAILED_ATTEMPTS - failedAttempts;
+                    loginError.style.display = 'block';
+                    loginError.innerHTML = `❌ Invalid Passcode. <strong>Attempt ${failedAttempts} of ${MAX_FAILED_ATTEMPTS}</strong>.<br>Remaining attempts before 10-min lockout: <strong>${remaining}</strong>`;
+                    adminPinInput.value = '';
+                    adminPinInput.focus();
+                }
             }
         });
     }

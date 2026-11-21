@@ -6,6 +6,7 @@
   <title>Settings &amp; Configuration - Bhrigu Kripa Transport</title>
   
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js"></script>
 
   <style>
     .settings-container {
@@ -304,6 +305,32 @@
       </div>
     </div>
 
+    <!-- Card 4: Real-Time Cloud Sync -->
+    <div class="settings-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 class="settings-section-title" style="margin:0;">☁️ Real-Time Multi-Device Cloud Sync</h2>
+        <span id="cloud-sync-status-badge"><span style="color:#64748b; font-weight:600;">⚪ Local Storage</span></span>
+      </div>
+      <p class="settings-section-desc">Sync all bilties and challan numbers in real-time between your Phone and Laptop using Google Firebase Realtime Database. Never issue duplicate Challan numbers!</p>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label" for="cloud-db-url">Firebase Realtime Database URL</label>
+        <input type="text" id="cloud-db-url" class="form-control" placeholder="https://your-project-default-rtdb.firebaseio.com">
+        <small style="color:var(--text-muted); font-size:11px; display:block; margin-top:4px;">
+          Created for free at <a href="https://console.firebase.google.com/" target="_blank" style="color:var(--primary); text-decoration:underline;">console.firebase.google.com</a>
+        </small>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button type="button" class="btn btn-primary" id="btn-save-cloud-sync">
+          ⚡ Connect &amp; Enable Sync
+        </button>
+        <button type="button" class="btn btn-outline" id="btn-disconnect-cloud">
+          Disable Cloud Sync
+        </button>
+      </div>
+    </div>
+
   </main>
 
   <!-- Modal: Mark Manual Number -->
@@ -333,10 +360,15 @@
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container no-print"></div>
 
+  <!-- Firebase Real-time Multi-Device Sync SDK (100% Free) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
   <!-- Scripts -->
   <script src="js/config.js"></script>
   <script src="js/number-to-words.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/cloud-sync.js"></script>
   <script src="js/settings.js"></script>
 </body>
 </html>

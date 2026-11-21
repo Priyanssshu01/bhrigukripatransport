@@ -92,6 +92,11 @@ function saveBilty(docData) {
   // Auto-index party and vehicle for suggestions
   indexPartyAndVehicle(docData);
 
+  // Cloud Sync in background if enabled
+  if (typeof BKT_CLOUD !== "undefined" && typeof BKT_CLOUD.pushBilty === "function") {
+    BKT_CLOUD.pushBilty(docData);
+  }
+
   return docData;
 }
 
@@ -99,6 +104,12 @@ function deleteBilty(id) {
   let all = getAllBilties();
   all = all.filter(b => b.id !== id);
   localStorage.setItem(STORAGE_KEYS.BILTIES, JSON.stringify(all));
+
+  // Cloud Sync delete in background if enabled
+  if (typeof BKT_CLOUD !== "undefined" && typeof BKT_CLOUD.removeBilty === "function") {
+    BKT_CLOUD.removeBilty(id);
+  }
+
   return true;
 }
 
@@ -365,6 +376,9 @@ function saveParty(party) {
     parties.push(entry);
   }
   localStorage.setItem(STORAGE_KEYS.PARTIES, JSON.stringify(parties));
+  if (typeof BKT_CLOUD !== "undefined" && typeof BKT_CLOUD.pushParty === "function") {
+    BKT_CLOUD.pushParty(entry);
+  }
   return entry;
 }
 
@@ -388,6 +402,9 @@ function saveVehicle(veh) {
     vehicles.push(entry);
   }
   localStorage.setItem(STORAGE_KEYS.VEHICLES, JSON.stringify(vehicles));
+  if (typeof BKT_CLOUD !== "undefined" && typeof BKT_CLOUD.pushVehicle === "function") {
+    BKT_CLOUD.pushVehicle(entry);
+  }
   return entry;
 }
 

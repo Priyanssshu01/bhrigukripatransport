@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings &amp; Configuration - Bhrigu Kripa Transport</title>
+  
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .settings-container {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px;
+      width: 100%;
+    }
+
+    .settings-section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-section-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .settings-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .logo-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .logo-img-thumb {
+      max-width: 80px;
+      max-height: 80px;
+      object-fit: contain;
+      background: #fff;
+      padding: 4px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .skipped-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .skipped-table th, .skipped-table td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .skipped-table th {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Navigation Bar -->
+  <header class="app-header no-print">
+    <div class="brand-section">
+      <div class="brand-icon">
+        <img src="assets/logo.png" alt="BKT" onerror="this.src=''; this.innerText='BKT'">
+      </div>
+      <div class="brand-text">
+        <h1>Bhrigu Kripa Transport</h1>
+        <p>Company Profile &amp; Counter Configuration</p>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <a href="index.html" class="nav-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        New Bilty
+      </a>
+      <a href="history.html" class="nav-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        History &amp; Search
+      </a>
+      <a href="settings.html" class="nav-btn active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+    </div>
+  </header>
+
+  <main class="settings-container">
+
+    <!-- Card 1: Company Profile Details -->
+    <div class="settings-card">
+      <h2 class="settings-section-title">🏢 Company Details &amp; Memo Header</h2>
+      <p class="settings-section-desc">These details appear at the top and footer of every printed Freight Settlement Memo.</p>
+
+      <form id="settings-company-form" onsubmit="return false;">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="cfg-company-name">Company Name</label>
+            <input type="text" id="cfg-company-name" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cfg-memo-title">Memo Heading Box</label>
+            <input type="text" id="cfg-memo-title" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label class="form-label" for="cfg-tagline-1">Tagline 1 (Jurisdiction)</label>
+          <input type="text" id="cfg-tagline-1" class="form-control">
+        </div>
+
+        <div class="form-grid-2" style="margin-top: 10px;">
+          <div class="form-group">
+            <label class="form-label" for="cfg-tagline-2">Tagline 2 (Agency)</label>
+            <input type="text" id="cfg-tagline-2" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfg-tagline-3">Tagline 3 (Coverage)</label>
+            <input type="text" id="cfg-tagline-3" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label class="form-label" for="cfg-head-office">Head Office Address</label>
+          <input type="text" id="cfg-head-office" class="form-control">
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label class="form-label" for="cfg-branch-office">Branch Office Address</label>
+          <input type="text" id="cfg-branch-office" class="form-control">
+        </div>
+
+        <div class="form-grid-2" style="margin-top: 10px;">
+          <div class="form-group">
+            <label class="form-label" for="cfg-gstin">GSTIN</label>
+            <input type="text" id="cfg-gstin" class="form-control" style="text-transform: uppercase;">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfg-phones">Contact Phone Numbers (comma-separated)</label>
+            <input type="text" id="cfg-phones" class="form-control" placeholder="9576195216, 9572832737, 9128195216">
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-top: 10px;">
+          <div class="form-group">
+            <label class="form-label" for="cfg-email">Company Email</label>
+            <input type="email" id="cfg-email" class="form-control" placeholder="bhrigukripatransport.india@gmail.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfg-website">Company Website</label>
+            <input type="url" id="cfg-website" class="form-control" placeholder="https://bhrigukripatransport.com/">
+            <div class="form-hint">Displayed without https:// and trailing / on printouts</div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label class="form-label" for="cfg-bank-details">Bank Details (Highlighted Yellow Box)</label>
+          <input type="text" id="cfg-bank-details" class="form-control" placeholder="BANK DETAILS: A/c ... | IFSC ... | Bank: ... | Branch: ...">
+        </div>
+
+        <!-- Logo Setting -->
+        <div class="form-group" style="margin-top: 14px;">
+          <label class="form-label">Memo &amp; LR Logo (Maharishi Bhrigu / Company Emblem)</label>
+          <div class="logo-preview-box">
+            <div style="display:flex; flex-direction:column; align-items:center;">
+              <img id="cfg-logo-preview" src="assets/logo.png" alt="Logo Preview" class="logo-img-thumb" onerror="this.src='';">
+              <span id="cfg-logo-dimensions" style="font-size:11px; color:var(--text-muted); margin-top:4px;"></span>
+            </div>
+            <div style="flex:1;">
+              <input type="file" id="cfg-logo-file" accept="image/*" class="form-control" style="font-size:12px;">
+              <div class="form-hint" style="margin-top:4px;">Upload a custom image (PNG/JPG), or keep default assets/logo.png</div>
+              <div id="cfg-logo-res-warning" class="logo-warn-badge" style="display:none;">
+                ⚠️ Low resolution logo, print may look blurry
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" id="btn-reset-logo">Use Default Logo</button>
+          </div>
+        </div>
+
+        <!-- Logo Print Mode -->
+        <div class="form-group" style="margin-top: 12px;">
+          <label class="form-label" for="cfg-logo-print-mode">Logo Print Mode</label>
+          <select id="cfg-logo-print-mode" class="form-control" style="max-width:320px;">
+            <option value="color">Full Color (Original vibrant tones)</option>
+            <option value="bw">Black &amp; White (Grayscale at print time)</option>
+          </select>
+          <div class="form-hint">Color mode prints the image in its authentic colors. Black &amp; White mode converts the logo to clean grayscale only when printing.</div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+          <button type="button" class="btn btn-primary" id="btn-save-company-settings">
+            💾 Save Company Profile
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Card 2: Challan Counter Management -->
+    <div class="settings-card">
+      <h2 class="settings-section-title">🔢 Challan Numbering &amp; Physical Pad Counter</h2>
+      <p class="settings-section-desc">Physical challans already exist up to No. 100. The default software starting number is set to 101.</p>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="cfg-starting-challan">Starting Challan Number</label>
+          <input type="number" id="cfg-starting-challan" class="form-control" value="101" style="font-size:16px; font-weight:bold;">
+          <div class="form-hint">Physical pad started at 1-100; First software bilty is 101.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Current Next Available Number</label>
+          <div style="font-size:22px; font-weight:900; color:var(--primary); padding-top:4px;" id="cfg-next-calculated-number">
+            101
+          </div>
+          <div class="form-hint">Auto-calculated: max(startingNo, all saved bilties + 1, skipped + 1)</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <button type="button" class="btn btn-secondary" id="btn-save-counter-settings">
+          Save Starting Number
+        </button>
+      </div>
+
+      <!-- Skipped Numbers Management -->
+      <div style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="font-size:14px; font-weight:700;">Manually Used / Skipped Physical Pad Numbers</h3>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="openMarkManualModal()">+ Add Skipped Number</button>
+        </div>
+        <div class="form-hint" style="margin-top:4px;">These numbers will never be assigned to new bilties to avoid clashes with offline handwritten receipts.</div>
+
+        <table class="skipped-table" id="table-skipped-numbers">
+          <thead>
+            <tr>
+              <th>Number</th>
+              <th>Date Recorded</th>
+              <th>Reason</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="skipped-table-body">
+            <!-- Injected via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Card 2B: Lorry Receipt (LR) / Consignment Note Configuration -->
+    <div class="settings-card">
+      <h2 class="settings-section-title">📦 Lorry Receipt (LR) &amp; Consignment Note Settings</h2>
+      <p class="settings-section-desc">Configure independent CN numbering and print terms for official Lorry Receipts.</p>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="cfg-starting-lr">Starting CN Number</label>
+          <input type="number" id="cfg-starting-lr" class="form-control" value="1" style="font-size:16px; font-weight:bold;">
+          <div class="form-hint">Default is 1 (independent from Freight Memo numbering).</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Next Available CN Number</label>
+          <div style="font-size:22px; font-weight:900; color:var(--primary); padding-top:4px;" id="cfg-next-lr-number">
+            1
+          </div>
+          <div class="form-hint">Auto-calculated: max(startingNo, saved LRs + 1, skipped LRs + 1)</div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 14px;">
+        <label class="form-label" for="cfg-lr-print-terms">Print Terms &amp; Conditions on LR</label>
+        <select id="cfg-lr-print-terms" class="form-control" style="max-width:320px;">
+          <option value="bottom">Small block at bottom of page</option>
+          <option value="back">Back page notice ("See reverse for terms")</option>
+          <option value="off">Off (Do not print T&amp;C)</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-top: 10px;">
+        <label class="form-label" for="cfg-lr-terms-text">Terms &amp; Conditions Text</label>
+        <textarea id="cfg-lr-terms-text" class="form-control" rows="4" style="font-size:12px; font-family:monospace;"></textarea>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <button type="button" class="btn btn-secondary" id="btn-save-lr-settings">
+          Save LR Configuration
+        </button>
+      </div>
+    </div>
+
+    <!-- Card 3: Backup & Restore -->
+    <div class="settings-card">
+      <h2 class="settings-section-title">💾 Backup &amp; Restore Database</h2>
+      <p class="settings-section-desc">Export all your bilties, saved parties, vehicles, and settings to a safe offline JSON file on your computer.</p>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" id="btn-backup-json">
+          📥 Download Full Backup (JSON)
+        </button>
+
+        <label class="btn btn-secondary" style="cursor:pointer; margin:0;">
+          📤 Restore From JSON File
+          <input type="file" id="file-restore-json" accept=".json" style="display:none;">
+        </label>
+      </div>
+
+      <div style="margin-top: 24px; border-top: 1px solid #fee2e2; padding-top: 16px;">
+        <h4 style="color:var(--danger); font-size:13px; font-weight:700;">Danger Zone</h4>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Clear all local bilty records from this computer.</p>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all-data">
+          ⚠️ Clear All Saved Records
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal: Mark Manual Number -->
+  <div class="modal-overlay no-print" id="modal-mark-manual">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Mark Number as Used Manually</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modal-mark-manual')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="manual-skip-number">Challan Number to Skip</label>
+          <input type="number" id="manual-skip-number" class="form-control" style="font-size:16px; font-weight:bold;">
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label class="form-label" for="manual-skip-reason">Reason</label>
+          <input type="text" id="manual-skip-reason" class="form-control" value="Written on physical pad">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-mark-manual')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="submitMarkManualInSettings()">Confirm &amp; Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/number-to-words.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>
