@@ -465,13 +465,17 @@ function restoreBackupJSON(jsonData, mode = "merge") {
   }
 
   if (Array.isArray(jsonData.bilties)) {
+    const normalizedBilties = jsonData.bilties.map(item => ({
+      ...item,
+      docType: item.docType || "memo"
+    }));
     if (mode === "overwrite") {
-      localStorage.setItem(STORAGE_KEYS.BILTIES, JSON.stringify(jsonData.bilties));
+      localStorage.setItem(STORAGE_KEYS.BILTIES, JSON.stringify(normalizedBilties));
     } else {
       const existing = getAllBilties();
       const existingIds = new Set(existing.map(b => b.id));
       
-      jsonData.bilties.forEach(item => {
+      normalizedBilties.forEach(item => {
         if (!existingIds.has(item.id)) {
           existing.push(item);
         }
@@ -535,29 +539,35 @@ function exportBiltiesToCSV(filterFn = null) {
   });
 
   const headers = [
-    "Challan No",
+    "Type",
+    "Doc No",
     "Date",
     "From",
     "To",
     "Consignor",
-    "Party GSTIN",
+    "Consignor GSTIN",
     "Consignee",
+    "Consignee GSTIN",
     "Address",
-    "Truck No",
-    "One Truck Load / Goods",
-    "Shortage",
+    "Vehicle / Truck No",
+    "E-Way Bill No",
+    "Invoice No",
+    "Description of Goods",
     "Actual Weight",
+    "Charged Weight",
+    "Goods Value",
     "Freight Amount",
     "Advance",
-    "Guarantee Charge",
+    "Balance",
     "Payment Type",
+    "Delivery Type",
+    "GST Payable By",
+    "Insurance",
     "Risk",
     "Driver Name",
     "Driver License",
-    "Driver Address",
     "Owner Name",
-    "Owner Phone",
-    "Owner Address"
+    "Owner Phone"
   ];
 
   const escapeCSV = (val) => {
@@ -567,34 +577,44 @@ function exportBiltiesToCSV(filterFn = null) {
   };
 
   const rows = bilties.map(b => {
-    const challanNo = b.challanNo || b.cnNo || "";
-    const partyGstin = b.partyGstin || b.consignorGstin || "";
-    const descText = b.oneTruckLoad || (Array.isArray(b.goodsItems) ? b.goodsItems.map(i => i.text || "").join(" | ") : (b.descriptionOfGoods || ""));
+    const isLr = b.docType === "lr";
+    const typeLabel = isLr ? "Lorry Receipt" : "Freight Memo";
+    const docNo = isLr ? (b.cnNo || b.challanNo || "") : (b.challanNo || "");
+    const consignorGstin = b.consignorGstin || b.partyGstin || "";
+    const consigneeGstin = b.consigneeGstin || b.partyGstin || "";
+    const descText = b.descriptionOfGoods || b.oneTruckLoad || (Array.isArray(b.goodsItems) ? b.goodsItems.map(i => i.text || "").join(" | ") : "");
+    const balance = b.balanceFreight !== undefined ? b.balanceFreight : (b.balance || "");
 
     return [
-      escapeCSV(challanNo),
+      escapeCSV(typeLabel),
+      escapeCSV(docNo),
       escapeCSV(b.date),
       escapeCSV(b.from),
       escapeCSV(b.to),
       escapeCSV(b.consignor),
-      escapeCSV(partyGstin),
+      escapeCSV(consignorGstin),
       escapeCSV(b.consignee),
-      escapeCSV(b.address || ""),
-      escapeCSV(b.truckNo || b.vehicleNo || ""),
+      escapeCSV(consigneeGstin),
+      escapeCSV(b.address || b.consignorAddress || ""),
+      escapeCSV(b.vehicleNo || b.truckNo || ""),
+      escapeCSV(b.ewayBillNo || ""),
+      escapeCSV(b.invoiceNo || ""),
       escapeCSV(descText),
-      escapeCSV(b.shortage || ""),
       escapeCSV(b.actualWeight || ""),
+      escapeCSV(b.chargedWeight || ""),
+      escapeCSV(b.goodsValue || ""),
       escapeCSV(b.freightAmount || ""),
       escapeCSV(b.advance || ""),
-      escapeCSV(b.guaranteeCharge || ""),
+      escapeCSV(balance),
       escapeCSV(b.paymentType || "TO PAY"),
+      escapeCSV(b.deliveryType || ""),
+      escapeCSV(b.gstPayableBy || ""),
+      escapeCSV(b.insuranceType === "insured" ? (b.insuranceCompany || "Insured") : (b.insuranceType || "")),
       escapeCSV(b.risk || "OWNER'S RISK"),
       escapeCSV(b.driverName || ""),
       escapeCSV(b.driverLicense || ""),
-      escapeCSV(b.driverAddress || ""),
       escapeCSV(b.ownerName || ""),
-      escapeCSV(b.ownerPhone || ""),
-      escapeCSV(b.ownerAddress || "")
+      escapeCSV(b.ownerPhone || "")
     ].join(",");
   });
 

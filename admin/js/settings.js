@@ -36,6 +36,18 @@ function loadSettingsUI() {
   document.getElementById("cfg-starting-challan").value = activeConfig.startingChallanNo || 101;
   document.getElementById("cfg-next-calculated-number").textContent = getNextChallanNumber();
 
+  // LR Counter & Terms
+  const startingLrInput = document.getElementById("cfg-starting-lr");
+  if (startingLrInput) startingLrInput.value = activeConfig.startingLrNo || 1;
+  const nextLrSpan = document.getElementById("cfg-next-lr-number");
+  if (nextLrSpan) nextLrSpan.textContent = getNextLrNumber();
+
+  const lrPrintTermsSelect = document.getElementById("cfg-lr-print-terms");
+  if (lrPrintTermsSelect) lrPrintTermsSelect.value = activeConfig.lrPrintTerms || "bottom";
+
+  const lrTermsText = document.getElementById("cfg-lr-terms-text");
+  if (lrTermsText) lrTermsText.value = activeConfig.lrTermsText || DEFAULT_CONFIG.lrTermsText;
+
   // Logo & Print Mode
   const logoModeSelect = document.getElementById("cfg-logo-print-mode");
   if (logoModeSelect) logoModeSelect.value = activeConfig.logoPrintMode || "color";
@@ -84,6 +96,24 @@ function checkLogoResolution(imgElement) {
 }
 
 function setupSettingsEventListeners() {
+  // Reset Company Profile to Defaults
+  const btnResetDefaults = document.getElementById("btn-reset-company-defaults");
+  if (btnResetDefaults) {
+    btnResetDefaults.addEventListener("click", () => {
+      const confirmed = confirm(
+        "Reset company profile (name, addresses, GSTIN, phone numbers, email, website, bank details) to official defaults?\n\n" +
+        "This will NOT touch your saved bilties, history, or challan counter."
+      );
+      if (confirmed) {
+        if (typeof resetCompanyProfileToDefaults === "function") {
+          resetCompanyProfileToDefaults();
+          loadSettingsUI();
+          showToast("Company profile reset to defaults successfully!", "success");
+        }
+      }
+    });
+  }
+
   // Save Company Profile
   document.getElementById("btn-save-company-settings").addEventListener("click", () => {
     activeConfig.companyName = document.getElementById("cfg-company-name").value.trim();
@@ -159,6 +189,24 @@ function setupSettingsEventListeners() {
     showToast("Starting challan number updated!", "success");
   });
 
+  // Save LR Configuration
+  const btnSaveLr = document.getElementById("btn-save-lr-settings");
+  if (btnSaveLr) {
+    btnSaveLr.addEventListener("click", () => {
+      const lrVal = parseInt(document.getElementById("cfg-starting-lr").value, 10);
+      if (isNaN(lrVal) || lrVal <= 0) {
+        alert("Please enter a valid starting LR CN number greater than 0");
+        return;
+      }
+      activeConfig.startingLrNo = lrVal;
+      activeConfig.lrPrintTerms = document.getElementById("cfg-lr-print-terms").value;
+      activeConfig.lrTermsText = document.getElementById("cfg-lr-terms-text").value;
+      saveConfig(activeConfig);
+      document.getElementById("cfg-next-lr-number").textContent = getNextLrNumber();
+      showToast("Lorry Receipt configuration saved!", "success");
+    });
+  }
+
   // Backup JSON
   document.getElementById("btn-backup-json").addEventListener("click", () => {
     exportFullBackupJSON();
@@ -192,6 +240,7 @@ function setupSettingsEventListeners() {
     if (text === "DELETE") {
       localStorage.removeItem(STORAGE_KEYS.BILTIES);
       localStorage.removeItem(STORAGE_KEYS.SKIPPED_NUMBERS);
+      localStorage.removeItem(STORAGE_KEYS.SKIPPED_LR_NUMBERS);
       localStorage.removeItem(STORAGE_KEYS.PARTIES);
       localStorage.removeItem(STORAGE_KEYS.VEHICLES);
       showToast("All documents and records have been wiped.", "info");
@@ -240,21 +289,27 @@ function renderSkippedNumbersTable() {
   const tbody = document.getElementById("skipped-table-body");
   if (!tbody) return;
 
-  const memoSkipped = getSkippedNumbers();
+  const memoSkipped = getSkippedNumbers().map(s => ({ ...s, docType: "memo" }));
+  const lrSkipped = getSkippedLrNumbers().map(s => ({ ...s, docType: "lr" }));
+  const allSkipped = [...memoSkipped, ...lrSkipped];
 
-  if (memoSkipped.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No manually skipped numbers recorded.</td></tr>`;
+  if (allSkipped.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No manually skipped numbers recorded.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = memoSkipped.map(item => {
+  tbody.innerHTML = allSkipped.map(item => {
+    const isLr = item.docType === "lr";
+    const badgeClass = isLr ? "badge-lr" : "badge-memo";
+    const label = isLr ? "Lorry Receipt" : "Freight Memo";
     return `
       <tr>
+        <td><span class="badge ${badgeClass}">${label}</span></td>
         <td><strong># ${item.number}</strong></td>
         <td>${escapeHtml(item.date || '')}</td>
         <td>${escapeHtml(item.reason || 'Physical pad')}</td>
         <td>
-          <button type="button" class="btn btn-sm btn-danger" onclick="handleRemoveSkippedNumber(${item.number})">
+          <button type="button" class="btn btn-sm btn-danger" onclick="handleRemoveSkippedNumber(${item.number}, '${item.docType}')">
             Remove
           </button>
         </td>
@@ -263,18 +318,23 @@ function renderSkippedNumbersTable() {
   }).join("");
 }
 
-function handleRemoveSkippedNumber(num) {
-  if (confirm(`Remove Challan No. ${num} from skipped list? It can now be used again.`)) {
-    removeSkippedNumber(num);
+function handleRemoveSkippedNumber(num, docType = "memo") {
+  const label = docType === "lr" ? "CN No." : "Challan No.";
+  if (confirm(`Remove ${label} ${num} from skipped list? It can now be used again.`)) {
+    removeSkippedNumber(num, docType);
     renderSkippedNumbersTable();
     document.getElementById("cfg-next-calculated-number").textContent = getNextChallanNumber();
-    showToast(`Removed Challan #${num} from skipped list.`, "info");
+    const nextLr = document.getElementById("cfg-next-lr-number");
+    if (nextLr) nextLr.textContent = getNextLrNumber();
+    showToast(`Removed ${label} #${num} from skipped list.`, "info");
   }
 }
 
 function openMarkManualModal() {
   const modal = document.getElementById("modal-mark-manual");
-  const nextNo = getNextChallanNumber();
+  const typeSelect = document.getElementById("manual-skip-type");
+  const docType = typeSelect ? typeSelect.value : "memo";
+  const nextNo = docType === "lr" ? getNextLrNumber() : getNextChallanNumber();
   const numInput = document.getElementById("manual-skip-number");
   if (numInput) numInput.value = nextNo;
   const reasonInput = document.getElementById("manual-skip-reason");
@@ -283,6 +343,8 @@ function openMarkManualModal() {
 }
 
 function submitMarkManualInSettings() {
+  const typeSelect = document.getElementById("manual-skip-type");
+  const docType = typeSelect ? typeSelect.value : "memo";
   const numInput = document.getElementById("manual-skip-number");
   const reasonInput = document.getElementById("manual-skip-reason");
   const num = parseInt(numInput.value, 10);
@@ -294,11 +356,14 @@ function submitMarkManualInSettings() {
   }
 
   try {
-    markNumberAsUsedManually(num, reason);
+    markNumberAsUsedManually(num, reason, docType);
     closeModal("modal-mark-manual");
-    showToast(`Challan No. ${num} skipped.`, "success");
+    const label = docType === "lr" ? "CN No." : "Challan No.";
+    showToast(`${label} ${num} skipped.`, "success");
     renderSkippedNumbersTable();
     document.getElementById("cfg-next-calculated-number").textContent = getNextChallanNumber();
+    const nextLr = document.getElementById("cfg-next-lr-number");
+    if (nextLr) nextLr.textContent = getNextLrNumber();
   } catch (e) {
     alert(e.message);
   }

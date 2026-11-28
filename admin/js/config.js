@@ -3,10 +3,16 @@
  * Bhrigu Kripa Transport
  */
 
+const APP_VERSION = "1.2.0";
+if (typeof window !== "undefined") {
+  window.APP_VERSION = APP_VERSION;
+}
+
 const DEFAULT_CONFIG = {
   // Company details
   companyName: "Bhrigu Kripa Transport",
   memoTitle: "FREIGHT SETTLEMENT MEMO",
+  lrTitle: "CONSIGNMENT NOTE / LORRY RECEIPT",
   taglines: [
     "All Subject to Dhanbad Jurisdiction",
     "TRANSPORT CONTRACTOR & COMMISSION AGENT",
@@ -28,8 +34,13 @@ const DEFAULT_CONFIG = {
   truckPath: "assets/truck.png",
   logoPrintMode: "color", // "color" or "bw"
   
-  // Counters configuration: physical pad started at 1-100; First software bilty is 101.
+  // Counters configuration: physical pad started at 1-100; First software bilty is 101. LR starts at 1.
   startingChallanNo: 101,
+  startingLrNo: 1,
+
+  // LR Terms & Conditions (Short generic placeholder)
+  lrPrintTerms: "bottom", // "bottom", "back", "off"
+  lrTermsText: "1. Consignment booked strictly at Owner's / Carrier's Risk unless expressly insured.\n2. Carrier is not responsible for loss, breakage, leakage, or force majeure during transit.\n3. Goods must be claimed within 15 days of arrival at destination, failing which demurrage charges apply.\n4. All disputes are subject exclusively to Dhanbad jurisdiction.",
 
   // Default values
   defaultPaymentType: "TO PAY",
@@ -56,6 +67,13 @@ const DEFAULT_CONFIG = {
     { id: 1, code: "transporter", title: "TRANSPORTER / OFFICE COPY", tintClass: "copy-transporter", printColor: "#fff1f2" },
     { id: 2, code: "driver", title: "DRIVER / VEHICLE COPY", tintClass: "copy-driver", printColor: "#fefce8" },
     { id: 3, code: "consignor", title: "CONSIGNOR COPY", tintClass: "copy-consignor", printColor: "#f0f9ff" }
+  ],
+
+  // 3 Copies configuration for Lorry Receipt (LR)
+  copiesLr: [
+    { id: 1, code: "consignor", title: "CONSIGNOR COPY", tintClass: "copy-consignor", printColor: "#f0f9ff" },
+    { id: 2, code: "consignee_office", title: "TRANSPORTER / OFFICE COPY", tintClass: "copy-transporter", printColor: "#fff1f2" },
+    { id: 3, code: "lorry", title: "LORRY / DRIVER COPY", tintClass: "copy-driver", printColor: "#fefce8" }
   ]
 };
 
@@ -99,3 +117,87 @@ function saveConfig(updatedConfig) {
     return false;
   }
 }
+
+// Reset only company profile fields to defaults, keeping counter, history, and logos
+function resetCompanyProfileToDefaults() {
+  try {
+    const current = getConfig();
+    const updated = {
+      ...current,
+      companyName: DEFAULT_CONFIG.companyName,
+      memoTitle: DEFAULT_CONFIG.memoTitle,
+      lrTitle: DEFAULT_CONFIG.lrTitle,
+      taglines: [...DEFAULT_CONFIG.taglines],
+      headOffice: DEFAULT_CONFIG.headOffice,
+      branchOffice: DEFAULT_CONFIG.branchOffice,
+      gstin: DEFAULT_CONFIG.gstin,
+      phones: [...DEFAULT_CONFIG.phones],
+      email: DEFAULT_CONFIG.email,
+      website: DEFAULT_CONFIG.website,
+      bankDetails: DEFAULT_CONFIG.bankDetails,
+      highlightBankBox: DEFAULT_CONFIG.highlightBankBox
+    };
+    saveConfig(updated);
+    return true;
+  } catch (e) {
+    console.error("Error resetting company profile", e);
+    return false;
+  }
+}
+
+// Automatic Version Check & Safe Migration Mechanism
+function checkAndApplyAppVersionUpdates() {
+  try {
+    const savedVersion = localStorage.getItem("bkt_app_version");
+    
+    // First time initializing versioning
+    if (!savedVersion) {
+      localStorage.setItem("bkt_app_version", APP_VERSION);
+      return;
+    }
+
+    // New version detected
+    if (savedVersion !== APP_VERSION) {
+      console.log(`BKT App Update: Migrating from v${savedVersion} to v${APP_VERSION}`);
+      const savedSettingsRaw = localStorage.getItem("bkt_settings");
+      
+      if (savedSettingsRaw) {
+        const savedSettings = JSON.parse(savedSettingsRaw);
+        
+        // Detect if user had customized specific profile fields
+        const hasCustomProfileEdits = 
+          (savedSettings.companyName && savedSettings.companyName !== DEFAULT_CONFIG.companyName) ||
+          (savedSettings.gstin && savedSettings.gstin !== DEFAULT_CONFIG.gstin) ||
+          (savedSettings.email && savedSettings.email !== DEFAULT_CONFIG.email) ||
+          (savedSettings.bankDetails && savedSettings.bankDetails !== DEFAULT_CONFIG.bankDetails);
+
+        if (hasCustomProfileEdits) {
+          const userApproved = confirm(
+            `A new application update (v${APP_VERSION}) is available!\n\n` +
+            `Would you like to refresh Company Profile defaults (addresses, bank details, etc.) from the new update?\n\n` +
+            `Click OK to update company details to the latest version.\n` +
+            `Click Cancel to keep your existing customized company profile.\n\n` +
+            `(Note: Your Bilty history, Challan counter, and saved parties will remain 100% safe).`
+          );
+          if (userApproved) {
+            resetCompanyProfileToDefaults();
+          }
+        } else {
+          // No user custom edits detected; safely refresh to newest defaults
+          resetCompanyProfileToDefaults();
+        }
+      }
+      
+      // Update stored version
+      localStorage.setItem("bkt_app_version", APP_VERSION);
+    }
+  } catch (err) {
+    console.error("Error during app version check:", err);
+  }
+}
+
+// Auto-run version check on script load
+if (typeof window !== "undefined") {
+  checkAndApplyAppVersionUpdates();
+}
+

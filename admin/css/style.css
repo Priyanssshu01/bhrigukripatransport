@@ -362,6 +362,11 @@ body {
   font-weight: 600;
 }
 
+.form-hint.success {
+  color: var(--success);
+  font-weight: 600;
+}
+
 /* Number Lock / Change Button */
 .challan-input-group {
   display: flex;

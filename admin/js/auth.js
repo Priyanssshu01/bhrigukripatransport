@@ -60,6 +60,7 @@ const BKT_AUTH = {
 
     const overlay = document.createElement("div");
     overlay.id = "bkt-pin-overlay";
+    overlay.className = "no-print";
     overlay.style.cssText = `
       position: fixed;
       top: 0;

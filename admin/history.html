@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bilty History &amp; Records - Bhrigu Kripa Transport</title>
   
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/print.css">
-  <script src="js/auth.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=1.2.0">
+  <link rel="stylesheet" href="css/print.css?v=1.2.0">
+  <script src="js/auth.js?v=1.2.0"></script>
 
   <style>
     .history-container {
@@ -177,8 +177,8 @@
         <div class="stat-val" id="stat-total-freight">₹ 0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Next Challan No.</div>
-        <div class="stat-val" id="stat-next-challan">101</div>
+        <div class="stat-label">Next Memo / LR No.</div>
+        <div class="stat-val" id="stat-next-challan">101 / 1</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Manually Skipped Numbers</div>
@@ -189,9 +189,18 @@
     <!-- Filters & Actions Bar -->
     <div class="filter-card">
       <div class="filter-inputs">
-        <div class="form-group" style="min-width: 260px; flex: 1.5;">
+        <div class="form-group" style="min-width: 160px;">
+          <label class="form-label" for="filter-type">Document Type</label>
+          <select id="filter-type" class="form-control">
+            <option value="all">All Types</option>
+            <option value="memo">Freight Memo</option>
+            <option value="lr">Lorry Receipt (LR)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="min-width: 240px; flex: 1.5;">
           <label class="form-label" for="filter-search">Search Keyword</label>
-          <input type="text" id="filter-search" class="form-control" placeholder="Challan No, Consignor, Truck, Destination, Goods...">
+          <input type="text" id="filter-search" class="form-control" placeholder="Challan/CN No, Consignor, Truck, City, E-Way...">
         </div>
 
         <div class="form-group">
@@ -223,12 +232,13 @@
       <table class="records-table">
         <thead>
           <tr>
-            <th>Challan No.</th>
+            <th>Type</th>
+            <th>Doc / CN No.</th>
             <th>Date</th>
             <th>Route (From ➔ To)</th>
             <th>Consignor</th>
             <th>Consignee</th>
-            <th>Truck No.</th>
+            <th>Vehicle No.</th>
             <th>Freight (₹)</th>
             <th>Payment</th>
             <th style="text-align: right;">Actions</th>
@@ -253,11 +263,11 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
   <!-- Scripts -->
-  <script src="js/config.js"></script>
-  <script src="js/number-to-words.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/cloud-sync.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/history.js"></script>
+  <script src="js/config.js?v=1.2.0"></script>
+  <script src="js/number-to-words.js?v=1.2.0"></script>
+  <script src="js/storage.js?v=1.2.0"></script>
+  <script src="js/cloud-sync.js?v=1.2.0"></script>
+  <script src="js/app.js?v=1.2.0"></script>
+  <script src="js/history.js?v=1.2.0"></script>
 </body>
 </html>
