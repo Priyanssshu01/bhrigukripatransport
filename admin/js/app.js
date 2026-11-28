@@ -21,13 +21,20 @@ let activeBilty = {
   consignee: "",
   address: "",
   partyGstin: "", // Explicitly empty by default
+  invoiceNo: "",
+  invoiceDate: "",
+  invoiceValue: "",
   oneTruckLoad: "",
+  packages: "",
+  quantity: "",
+  actualWeight: "",
+  ratePmt: "",
+  freightType: "PMT",
+  extraItems: [],
   shortage: "upto 300 / 200 / 100 Kgs. not disputable",
   advance: "",
   guaranteeCharge: "",
-  octroiNote: "",
   freightAmount: "",
-  actualWeight: "",
   paymentType: "TO PAY",
   risk: "OWNER'S RISK",
   truckNo: "",
@@ -149,7 +156,7 @@ function initNewBilty() {
     shortage: "upto 300 / 200 / 100 Kgs. not disputable",
     advance: "",
     guaranteeCharge: "",
-    octroiNote: "",
+    invoiceNo: "", invoiceDate: "", invoiceValue: "", ratePmt: "", freightType: "PMT", packages: "", quantity: "", extraItems: [],
     freightAmount: "",
     actualWeight: "",
     paymentType: "TO PAY",
@@ -367,13 +374,24 @@ function fillMemoFormFromState() {
   document.getElementById("field-consignee").value = activeBilty.consignee || "";
   document.getElementById("field-address").value = activeBilty.address || "";
   document.getElementById("field-party-gstin").value = activeBilty.partyGstin || "";
+
+  // Party Invoice Details
+  if (document.getElementById("field-invoice-no")) document.getElementById("field-invoice-no").value = activeBilty.invoiceNo || "";
+  if (document.getElementById("field-invoice-date")) document.getElementById("field-invoice-date").value = activeBilty.invoiceDate || "";
+  if (document.getElementById("field-invoice-value")) document.getElementById("field-invoice-value").value = activeBilty.invoiceValue || "";
+
+  // Main Commodity & Packages & Qty
   document.getElementById("field-one-truck-load").value = activeBilty.oneTruckLoad || "";
+  if (document.getElementById("field-packages")) document.getElementById("field-packages").value = activeBilty.packages || "";
+  if (document.getElementById("field-quantity")) document.getElementById("field-quantity").value = activeBilty.quantity || "";
+  document.getElementById("field-actual-weight").value = activeBilty.actualWeight || "";
+  if (document.getElementById("field-rate-pmt")) document.getElementById("field-rate-pmt").value = activeBilty.ratePmt || "";
+  if (document.getElementById("field-freight-type")) document.getElementById("field-freight-type").value = activeBilty.freightType || "PMT";
+
   document.getElementById("field-shortage").value = activeBilty.shortage || "upto 300 / 200 / 100 Kgs. not disputable";
   document.getElementById("field-advance").value = activeBilty.advance || "";
-  document.getElementById("field-guarantee-charge").value = activeBilty.guaranteeCharge || "";
-  document.getElementById("field-octroi").value = activeBilty.octroiNote || "";
+  if (document.getElementById("field-guarantee-charge")) document.getElementById("field-guarantee-charge").value = activeBilty.guaranteeCharge || "";
   document.getElementById("field-freight").value = activeBilty.freightAmount || "";
-  document.getElementById("field-actual-weight").value = activeBilty.actualWeight || "";
   document.getElementById("field-payment-type").value = activeBilty.paymentType || "TO PAY";
   document.getElementById("field-risk").value = activeBilty.risk || "OWNER'S RISK";
   document.getElementById("field-truck-no").value = activeBilty.truckNo || "";
@@ -384,7 +402,86 @@ function fillMemoFormFromState() {
   document.getElementById("field-driver-license").value = activeBilty.driverLicense || "";
   document.getElementById("field-driver-address").value = activeBilty.driverAddress || "";
 
+  renderGoodsItemsRows();
   updateChallanWarningHint();
+}
+
+function renderGoodsItemsRows() {
+  const container = document.getElementById("goods-items-container");
+  if (!container) return;
+  container.innerHTML = "";
+  if (!activeBilty.extraItems || !Array.isArray(activeBilty.extraItems)) {
+    activeBilty.extraItems = [];
+  }
+  activeBilty.extraItems.forEach((item, idx) => {
+    container.appendChild(createGoodsItemRowElement(item, idx));
+  });
+}
+
+function createGoodsItemRowElement(item, index) {
+  const row = document.createElement("div");
+  row.className = "goods-item-row";
+  row.innerHTML = `
+    <input type="text" class="form-control item-desc" placeholder="Extra Item / Material" value="${escapeHtml(item.desc || '')}" style="flex:2.2;">
+    <input type="text" class="form-control item-pkgs" placeholder="Pkgs" value="${escapeHtml(item.pkgs || '')}" style="flex:1;">
+    <input type="number" step="any" min="0" class="form-control item-qty" placeholder="Qty" value="${item.qty !== undefined && item.qty !== '' ? item.qty : ''}" style="flex:1;">
+    <input type="number" step="0.001" min="0" class="form-control item-weight" placeholder="Wt (MT)" value="${item.weight !== undefined && item.weight !== '' ? item.weight : ''}" style="flex:1.1;">
+    <input type="number" step="any" min="0" class="form-control item-pmt" placeholder="Rate PMT" value="${item.ratePmt !== undefined && item.ratePmt !== '' ? item.ratePmt : ''}" style="flex:1.1;">
+    <input type="number" class="form-control item-amount" placeholder="Amount (₹)" value="${item.amount !== undefined && item.amount !== '' ? item.amount : ''}" style="flex:1.3;">
+    <button type="button" class="btn-remove-item" title="Remove Item Row">✕</button>
+  `;
+
+  const descIn = row.querySelector(".item-desc");
+  const pkgsIn = row.querySelector(".item-pkgs");
+  const qtyIn = row.querySelector(".item-qty");
+  const weightIn = row.querySelector(".item-weight");
+  const pmtIn = row.querySelector(".item-pmt");
+  const amountIn = row.querySelector(".item-amount");
+  const removeBtn = row.querySelector(".btn-remove-item");
+
+  function onRowInput() {
+    const w = parseFloat(weightIn.value) || 0;
+    const r = parseFloat(pmtIn.value) || 0;
+    if (w > 0 && r > 0) {
+      amountIn.value = Math.round(w * r);
+    }
+    readMemoStateFromForm();
+    updateLivePreview();
+  }
+
+  weightIn.addEventListener("input", onRowInput);
+  pmtIn.addEventListener("input", onRowInput);
+  descIn.addEventListener("input", () => { readMemoStateFromForm(); updateLivePreview(); });
+  pkgsIn.addEventListener("input", () => { readMemoStateFromForm(); updateLivePreview(); });
+  qtyIn.addEventListener("input", () => { readMemoStateFromForm(); updateLivePreview(); });
+  amountIn.addEventListener("input", () => { readMemoStateFromForm(); updateLivePreview(); });
+
+  removeBtn.addEventListener("click", () => {
+    row.remove();
+    readMemoStateFromForm();
+    updateLivePreview();
+  });
+
+  return row;
+}
+
+function collectGoodsItemsRows() {
+  const container = document.getElementById("goods-items-container");
+  if (!container) return [];
+  const rows = container.querySelectorAll(".goods-item-row");
+  const items = [];
+  rows.forEach(r => {
+    const desc = (r.querySelector(".item-desc").value || "").trim();
+    const pkgs = (r.querySelector(".item-pkgs").value || "").trim();
+    const qty = (r.querySelector(".item-qty").value || "").trim();
+    const weight = (r.querySelector(".item-weight").value || "").trim();
+    const ratePmt = (r.querySelector(".item-pmt").value || "").trim();
+    const amount = (r.querySelector(".item-amount").value || "").trim();
+    if (desc || weight || qty || pkgs) {
+      items.push({ desc, pkgs, qty, weight, ratePmt, amount });
+    }
+  });
+  return items;
 }
 
 function readMemoStateFromForm() {
@@ -396,13 +493,52 @@ function readMemoStateFromForm() {
   activeBilty.consignee = document.getElementById("field-consignee").value.trim();
   activeBilty.address = document.getElementById("field-address").value.trim();
   activeBilty.partyGstin = document.getElementById("field-party-gstin").value.trim().toUpperCase();
+
+  // Party Invoice
+  if (document.getElementById("field-invoice-no")) activeBilty.invoiceNo = document.getElementById("field-invoice-no").value.trim();
+  if (document.getElementById("field-invoice-date")) activeBilty.invoiceDate = document.getElementById("field-invoice-date").value;
+  if (document.getElementById("field-invoice-value")) activeBilty.invoiceValue = document.getElementById("field-invoice-value").value;
+
+  // Main Commodity
   activeBilty.oneTruckLoad = document.getElementById("field-one-truck-load").value.trim();
+  if (document.getElementById("field-packages")) activeBilty.packages = document.getElementById("field-packages").value.trim();
+  if (document.getElementById("field-quantity")) activeBilty.quantity = document.getElementById("field-quantity").value.trim();
+  activeBilty.actualWeight = document.getElementById("field-actual-weight").value.trim();
+  if (document.getElementById("field-rate-pmt")) activeBilty.ratePmt = document.getElementById("field-rate-pmt").value.trim();
+  if (document.getElementById("field-freight-type")) activeBilty.freightType = document.getElementById("field-freight-type").value;
+
+  // Collect Extra Items
+  activeBilty.extraItems = collectGoodsItemsRows();
+
+  // Rate PMT Auto Calculation (with safe manual fallback)
+  const isPmt = activeBilty.freightType === "PMT";
+  const fInput = document.getElementById("field-freight");
+  if (isPmt) {
+    let totalCalcFreight = 0;
+    const mainWeight = parseFloat(activeBilty.actualWeight) || 0;
+    const mainRate = parseFloat(activeBilty.ratePmt) || 0;
+    if (mainWeight > 0 && mainRate > 0) {
+      totalCalcFreight += Math.round(mainWeight * mainRate);
+    }
+    activeBilty.extraItems.forEach(item => {
+      const w = parseFloat(item.weight) || 0;
+      const r = parseFloat(item.ratePmt) || mainRate;
+      if (item.amount) {
+        totalCalcFreight += parseFloat(item.amount) || 0;
+      } else if (w > 0 && r > 0) {
+        totalCalcFreight += Math.round(w * r);
+      }
+    });
+
+    if (totalCalcFreight > 0 && fInput && document.activeElement !== fInput) {
+      fInput.value = totalCalcFreight;
+    }
+  }
+  activeBilty.freightAmount = fInput ? fInput.value : "";
+
   activeBilty.shortage = document.getElementById("field-shortage").value;
   activeBilty.advance = document.getElementById("field-advance").value;
-  activeBilty.guaranteeCharge = document.getElementById("field-guarantee-charge").value;
-  activeBilty.octroiNote = document.getElementById("field-octroi").value.trim();
-  activeBilty.freightAmount = document.getElementById("field-freight").value;
-  activeBilty.actualWeight = document.getElementById("field-actual-weight").value.trim();
+  activeBilty.guaranteeCharge = document.getElementById("field-guarantee-charge") ? document.getElementById("field-guarantee-charge").value : "";
   activeBilty.paymentType = document.getElementById("field-payment-type").value;
   activeBilty.risk = document.getElementById("field-risk").value.trim();
   activeBilty.truckNo = document.getElementById("field-truck-no").value.trim().toUpperCase();
@@ -712,6 +848,29 @@ function setupEventListeners() {
   }
 
   // Reset / New Document
+  const btnAddGoodsRow = document.getElementById("btn-add-goods-row");
+  if (btnAddGoodsRow) {
+    btnAddGoodsRow.addEventListener("click", () => {
+      const container = document.getElementById("goods-items-container");
+      if (container) {
+        const newRow = createGoodsItemRowElement({}, container.children.length);
+        container.appendChild(newRow);
+        const descInput = newRow.querySelector(".item-desc");
+        if (descInput) descInput.focus();
+        readMemoStateFromForm();
+        updateLivePreview();
+      }
+    });
+  }
+
+  const fieldFreightType = document.getElementById("field-freight-type");
+  if (fieldFreightType) {
+    fieldFreightType.addEventListener("change", () => {
+      readMemoStateFromForm();
+      updateLivePreview();
+    });
+  }
+
   const btnReset = document.getElementById("btn-reset-form");
   if (btnReset) {
     btnReset.addEventListener("click", () => {
@@ -1194,7 +1353,7 @@ function handlePrintTestPage() {
     shortage: "upto 300 / 200 / 100 Kgs. not disputable",
     advance: "15000",
     guaranteeCharge: "500",
-    octroiNote: "",
+    invoiceNo: "", invoiceDate: "", invoiceValue: "", ratePmt: "", freightType: "PMT", packages: "", quantity: "", extraItems: [],
     freightAmount: "45000",
     actualWeight: "24.500 MT",
     paymentType: "TO PAY",
@@ -1414,11 +1573,7 @@ function generateSingleCopyHTML(copy, data, formattedDate, freightWords, config)
     ? config.branchOffice 
     : DEFAULT_CONFIG.branchOffice;
 
-  // Format Octroi row: Label is "Octroi will be paid by the consignee :", value is either custom note or dotted line
-  let octroiValHTML = '<span class="value-dots"></span>';
-  if (data.octroiNote && data.octroiNote.trim() !== "Octroi will be paid by the consignee" && data.octroiNote.trim() !== "") {
-    octroiValHTML = escapeHtml(data.octroiNote.trim());
-  }
+
 
   const bankHighlightClass = (config.highlightBankBox !== false) ? "bank-yellow" : "bank-plain";
 
@@ -1551,16 +1706,27 @@ function generateSingleCopyHTML(copy, data, formattedDate, freightWords, config)
           <tr>
             <td class="col-sl">1.</td>
             <td class="col-desc-lbl">One Truck Load :</td>
-            <td class="col-desc-val">${escapeHtml(data.oneTruckLoad || '')}</td>
+            <td class="col-desc-val">
+              <strong>${escapeHtml(data.oneTruckLoad || '')}</strong>
+              ${data.packages ? `<span style="margin-left:6px; font-size:9px; color:#111;">(${escapeHtml(data.packages)})</span>` : ''}
+              ${data.quantity ? `<span style="margin-left:6px; font-size:9px; color:#111;">Qty: <strong>${escapeHtml(data.quantity)}</strong></span>` : ''}
+              ${data.extraItems && data.extraItems.length > 0 ? `
+                <div style="margin-top:2px; font-size:8.5px; line-height:1.2; border-top:0.75px dashed #94a3b8; padding-top:2px;">
+                  ${data.extraItems.map((it, i) => `<div>${i + 2}. ${escapeHtml(it.desc || '')} ${it.pkgs ? `(${escapeHtml(it.pkgs)})` : ''} ${it.qty ? `Qty: ${escapeHtml(it.qty)}` : ''} ${it.weight ? `Wt: ${escapeHtml(it.weight)} MT` : ''} ${it.ratePmt ? `@ ₹${it.ratePmt}/MT` : ''}</div>`).join('')}
+                </div>
+              ` : ''}
+            </td>
             <td class="col-freight" rowspan="6">
               <div class="freight-cell-wrapper">
                 <div class="freight-amount-box">
+                  ${data.ratePmt ? `<div style="font-size:8.5px; font-weight:700; color:#111; margin-bottom:1px;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ''}
                   <span class="freight-val">${data.freightAmount ? '₹ ' + formatIndianNumber(data.freightAmount) : ''}</span>
                   ${freightWords ? `<span class="freight-words">${escapeHtml(freightWords)}</span>` : ''}
+                  ${data.advance ? `<div style="font-size:8.5px; color:#b91c1c; font-weight:700; margin-top:1px;">Bal Due: ₹ ${formatIndianNumber(Math.max(0, (Number(data.freightAmount) || 0) - (Number(data.advance) || 0)))}</div>` : ''}
                 </div>
                 <div class="actual-weight-box">
                   <span class="actual-weight-label">Actual Weight :</span>
-                  <span class="actual-weight-val">${escapeHtml(data.actualWeight || '')}</span>
+                  <span class="actual-weight-val">${escapeHtml(data.actualWeight || '')} ${data.actualWeight && !data.actualWeight.toLowerCase().includes('mt') && !isNaN(parseFloat(data.actualWeight)) ? 'MT' : ''}</span>
                 </div>
               </div>
             </td>
@@ -1592,8 +1758,8 @@ function generateSingleCopyHTML(copy, data, formattedDate, freightWords, config)
           </tr>
           <tr>
             <td class="col-sl">6.</td>
-            <td class="col-desc-lbl">Octroi will be paid by the consignee :</td>
-            <td class="col-desc-val octroi-cell">${octroiValHTML}</td>
+            <td class="col-desc-lbl">Party Invoice No. &amp; Date :</td>
+            <td class="col-desc-val">${data.invoiceNo ? `${escapeHtml(data.invoiceNo)}${data.invoiceDate ? ' (Dt: ' + escapeHtml(formatDateDisplay(data.invoiceDate)) + ')' : ''}${data.invoiceValue ? ' &bull; Declared Val: ₹ ' + formatIndianNumber(data.invoiceValue) : ''}` : '<span class="value-dots"></span>'}</td>
           </tr>
         </tbody>
       </table>

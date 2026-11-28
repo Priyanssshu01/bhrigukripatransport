@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Settings &amp; Configuration - Bhrigu Kripa Transport</title>
   
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/auth.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=1.3.0">
+  <script src="js/auth.js?v=1.3.0"></script>
 
   <style>
     .settings-container {
@@ -221,7 +221,10 @@
           <div class="form-hint">Color mode prints the image in its authentic colors. Black &amp; White mode converts the logo to clean grayscale only when printing.</div>
         </div>
 
-        <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+        <div style="margin-top: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="btn btn-outline" id="btn-reset-company-defaults">
+            ↺ Reset Company Profile to Defaults
+          </button>
           <button type="button" class="btn btn-primary" id="btn-save-company-settings">
             💾 Save Company Profile
           </button>
@@ -267,6 +270,7 @@
         <table class="skipped-table" id="table-skipped-numbers">
           <thead>
             <tr>
+              <th>Type</th>
               <th>Number</th>
               <th>Date Recorded</th>
               <th>Reason</th>
@@ -277,6 +281,48 @@
             <!-- Injected via JS -->
           </tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- Card 2B: Lorry Receipt (LR) Configuration -->
+    <div class="settings-card">
+      <h2 class="settings-section-title">📦 Lorry Receipt (LR) &amp; Consignment Note Settings</h2>
+      <p class="settings-section-desc">Configure independent CN numbering and print Terms &amp; Conditions for official Lorry Receipts.</p>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="cfg-starting-lr">Starting CN Number</label>
+          <input type="number" id="cfg-starting-lr" class="form-control" value="1" style="font-size:16px; font-weight:bold;">
+          <div class="form-hint">Default start is 1 (completely independent from Freight Memo Challan counter).</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Next Available CN Number</label>
+          <div style="font-size:22px; font-weight:900; color:var(--primary); padding-top:4px;" id="cfg-next-lr-number">
+            1
+          </div>
+          <div class="form-hint">Auto-calculated: max(startingNo, saved LRs + 1, skipped LRs + 1)</div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 14px;">
+        <label class="form-label" for="cfg-lr-print-terms">Print Terms &amp; Conditions on LR</label>
+        <select id="cfg-lr-print-terms" class="form-control" style="max-width:340px;">
+          <option value="bottom">Bottom small block on page</option>
+          <option value="back">Back page notice ("See reverse for terms")</option>
+          <option value="off">Off (Do not print T&amp;C)</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-top: 10px;">
+        <label class="form-label" for="cfg-lr-terms-text">LR Terms &amp; Conditions Text</label>
+        <textarea id="cfg-lr-terms-text" class="form-control" rows="4" style="font-size:12px; font-family:monospace;"></textarea>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <button type="button" class="btn btn-secondary" id="btn-save-lr-settings">
+          Save LR Configuration
+        </button>
       </div>
     </div>
 
@@ -342,7 +388,14 @@
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label" for="manual-skip-number">Challan Number to Skip</label>
+          <label class="form-label" for="manual-skip-type">Document Type</label>
+          <select id="manual-skip-type" class="form-control">
+            <option value="memo">Freight Settlement Memo (Challan No.)</option>
+            <option value="lr">Lorry Receipt (CN No.)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label class="form-label" for="manual-skip-number">Number to Skip</label>
           <input type="number" id="manual-skip-number" class="form-control" style="font-size:16px; font-weight:bold;">
         </div>
         <div class="form-group" style="margin-top:10px;">
@@ -365,10 +418,10 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
   <!-- Scripts -->
-  <script src="js/config.js"></script>
-  <script src="js/number-to-words.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/cloud-sync.js"></script>
-  <script src="js/settings.js"></script>
+  <script src="js/config.js?v=1.3.0"></script>
+  <script src="js/number-to-words.js?v=1.3.0"></script>
+  <script src="js/storage.js?v=1.3.0"></script>
+  <script src="js/cloud-sync.js?v=1.3.0"></script>
+  <script src="js/settings.js?v=1.3.0"></script>
 </body>
 </html>
