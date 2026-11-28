@@ -1154,8 +1154,22 @@ body {
 
     .seal-box .official-seal-tag {
         font-size: 7pt;
-        margin-bottom: -15px;
+        margin-bottom: 2px;
         color: #333333;
+    }
+
+    .sig-line-signed {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .root-manager-sign-img {
+        max-height: 33px;
+        width: auto;
+        max-width: 140px;
+        object-fit: contain;
+        display: block;
     }
 }
 
