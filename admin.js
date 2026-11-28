@@ -31,6 +31,63 @@
     const adminApp = document.getElementById('adminApp');
     const logoutBtn = document.getElementById('logoutBtn');
 
+    // DOM Elements - Dashboard & Toolbar
+    const statTotalCount = document.getElementById('statTotalCount');
+    const statInTransit = document.getElementById('statInTransit');
+    const statDelivered = document.getElementById('statDelivered');
+    const statTotalFreight = document.getElementById('statTotalFreight');
+    const openNewChallanBtn = document.getElementById('openNewChallanBtn');
+    const cloudBackupBtn = document.getElementById('cloudBackupBtn');
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const challanTableBody = document.getElementById('challanTableBody');
+    const emptyState = document.getElementById('emptyState');
+    const syncStatusText = document.getElementById('syncStatusText');
+
+    // DOM Elements - Challan Modal & Form
+    const challanModal = document.getElementById('challanModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const challanForm = document.getElementById('challanForm');
+
+    // Modal Form Fields
+    const fieldId = document.getElementById('challanId');
+    const fieldChallanNo = document.getElementById('challanNumber');
+    const fieldDate = document.getElementById('challanDate');
+    const fieldEway = document.getElementById('ewayBillNo');
+    const fieldInvoiceNo = document.getElementById('invoiceNo');
+    const fieldInvoiceDate = document.getElementById('invoiceDate');
+    const fieldInvoiceValue = document.getElementById('invoiceValue');
+    const fieldVehicle = document.getElementById('vehicleNo');
+    const fieldDriver = document.getElementById('driverName');
+    const fieldDriverPhone = document.getElementById('driverPhone');
+    const fieldFrom = document.getElementById('fromCity');
+    const fieldTo = document.getElementById('toCity');
+    const fieldConsignorName = document.getElementById('consignorName');
+    const fieldConsignorGst = document.getElementById('consignorGst');
+    const fieldConsignorAddr = document.getElementById('consignorAddress');
+    const fieldConsigneeName = document.getElementById('consigneeName');
+    const fieldConsigneeGst = document.getElementById('consigneeGst');
+    const fieldConsigneeAddr = document.getElementById('consigneeAddress');
+
+    // Items Table Elements
+    const addItemRowBtn = document.getElementById('addItemRowBtn');
+    const itemsTableBody = document.getElementById('itemsTableBody');
+    const totalPkgsDisplay = document.getElementById('totalPkgsDisplay');
+    const totalQtyDisplay = document.getElementById('totalQtyDisplay');
+    const totalWeightDisplay = document.getElementById('totalWeightDisplay');
+    const itemsTotalFreightDisplay = document.getElementById('itemsTotalFreightDisplay');
+
+    // Financial & Status Fields
+    const fieldFreightType = document.getElementById('freightType');
+    const fieldTotalFreight = document.getElementById('totalFreight');
+    const fieldAdvance = document.getElementById('advancePaid');
+    const fieldBalance = document.getElementById('balanceAmount');
+    const fieldPaymentBasis = document.getElementById('paymentBasis');
+    const fieldStatus = document.getElementById('challanStatus');
+    const fieldRemarks = document.getElementById('specialRemarks');
+
     // Rate Limiter Helpers
     function getRemainingLockoutTime() {
         const lockoutUntil = parseInt(localStorage.getItem(LOCKOUT_KEY) || '0', 10);
@@ -55,13 +112,15 @@
     function applyLockoutUI(remainingSeconds) {
         if (adminPinInput) adminPinInput.disabled = true;
         if (unlockSubmitBtn) unlockSubmitBtn.disabled = true;
-        loginError.style.display = 'block';
+        if (loginError) loginError.style.display = 'block';
 
         const updateMessage = (sec) => {
             const mins = Math.floor(sec / 60);
             const s = sec % 60;
             const timeStr = `${mins}:${s < 10 ? '0' : ''}${s}`;
-            loginError.innerHTML = `⚠️ <strong>Security Lockout:</strong> 5 failed attempts reached.<br>Portal access locked for 10 minutes.<br>Please wait: <strong>${timeStr}</strong>`;
+            if (loginError) {
+                loginError.innerHTML = `⚠️ <strong>Security Lockout:</strong> 5 failed attempts reached.<br>Portal access locked for 10 minutes.<br>Please wait: <strong>${timeStr}</strong>`;
+            }
         };
 
         updateMessage(remainingSeconds);
@@ -90,20 +149,22 @@
             adminPinInput.focus();
         }
         if (unlockSubmitBtn) unlockSubmitBtn.disabled = false;
-        loginError.style.display = 'none';
-        loginError.textContent = '';
+        if (loginError) {
+            loginError.style.display = 'none';
+            loginError.textContent = '';
+        }
     }
 
     // 2. Authentication Flow
     function checkAuth() {
         const isAuth = sessionStorage.getItem(AUTH_KEY) === 'true' || localStorage.getItem(AUTH_KEY) === 'true';
         if (isAuth) {
-            loginScreen.style.display = 'none';
-            adminApp.style.display = 'flex';
+            if (loginScreen) loginScreen.style.display = 'none';
+            if (adminApp) adminApp.style.display = 'flex';
             loadChallans();
         } else {
-            loginScreen.style.display = 'flex';
-            adminApp.style.display = 'none';
+            if (loginScreen) loginScreen.style.display = 'flex';
+            if (adminApp) adminApp.style.display = 'none';
             checkLockoutStatus();
             if (adminPinInput && !adminPinInput.disabled) adminPinInput.focus();
         }
@@ -136,8 +197,8 @@
                 clearLockoutUI();
                 sessionStorage.setItem(AUTH_KEY, 'true');
                 localStorage.setItem(AUTH_KEY, 'true'); // Persist for convenience
-                loginScreen.style.display = 'none';
-                adminApp.style.display = 'flex';
+                if (loginScreen) loginScreen.style.display = 'none';
+                if (adminApp) adminApp.style.display = 'flex';
                 adminPinInput.value = '';
                 loadChallans();
             } else {
@@ -151,8 +212,10 @@
                     applyLockoutUI(LOCKOUT_MINUTES * 60);
                 } else {
                     const remaining = MAX_FAILED_ATTEMPTS - failedAttempts;
-                    loginError.style.display = 'block';
-                    loginError.innerHTML = `❌ Invalid Passcode. <strong>Attempt ${failedAttempts} of ${MAX_FAILED_ATTEMPTS}</strong>.<br>Remaining attempts before 10-min lockout: <strong>${remaining}</strong>`;
+                    if (loginError) {
+                        loginError.style.display = 'block';
+                        loginError.innerHTML = `❌ Invalid Passcode. <strong>Attempt ${failedAttempts} of ${MAX_FAILED_ATTEMPTS}</strong>.<br>Remaining attempts before 10-min lockout: <strong>${remaining}</strong>`;
+                    }
                     adminPinInput.value = '';
                     adminPinInput.focus();
                 }
@@ -160,7 +223,7 @@
         });
     }
 
-    if (togglePinVis) {
+    if (togglePinVis && adminPinInput) {
         togglePinVis.addEventListener('click', function () {
             const isPassword = adminPinInput.getAttribute('type') === 'password';
             adminPinInput.setAttribute('type', isPassword ? 'text' : 'password');
@@ -175,7 +238,7 @@
         });
     }
 
-    // 3. Data Storage & Cloud Sync Layer
+    // 3. Data Storage Layer
     function getStoredChallans() {
         try {
             const data = localStorage.getItem(STORAGE_KEY);
@@ -193,6 +256,9 @@
                 challanNo: 'BKT-2026-001',
                 date: new Date().toISOString().split('T')[0],
                 eway: '241189456123',
+                invoiceNo: 'INV-4821',
+                invoiceDate: new Date().toISOString().split('T')[0],
+                invoiceValue: 485000,
                 vehicle: 'JH-10-BX-4589',
                 driver: 'Ramesh Yadav',
                 driverPhone: '9876543210',
@@ -204,9 +270,28 @@
                 consigneeName: 'Bengal Infrastructure Projects Ltd',
                 consigneeGst: '19AAACF9876K1Z2',
                 consigneeAddr: 'Barakar Road, Asansol',
+                items: [
+                    {
+                        description: 'MS Steel Channels 100x50',
+                        packages: '18 Bundles',
+                        quantity: 240,
+                        weight: 14.50,
+                        ratePmt: 1550,
+                        amount: 22475
+                    },
+                    {
+                        description: 'MS Angles 50x50x6',
+                        packages: '14 Bundles',
+                        quantity: 180,
+                        weight: 10.00,
+                        ratePmt: 1552.5,
+                        amount: 15525
+                    }
+                ],
                 material: 'MS Steel Channels & Angles',
                 packages: '32 Bundles',
-                weight: '24.5 MT',
+                weight: '24.50 MT',
+                freightType: 'PMT',
                 totalFreight: 38000,
                 advancePaid: 15000,
                 balance: 23000,
@@ -241,13 +326,14 @@
     }
 
     function renderDashboard() {
-        const query = (searchInput.value || '').toLowerCase().trim();
-        const statusVal = statusFilter.value;
+        const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+        const statusVal = statusFilter ? statusFilter.value : 'ALL';
 
         const filtered = currentChallans.filter(item => {
             const matchesQuery = 
                 !query ||
                 (item.challanNo && item.challanNo.toLowerCase().includes(query)) ||
+                (item.invoiceNo && item.invoiceNo.toLowerCase().includes(query)) ||
                 (item.vehicle && item.vehicle.toLowerCase().includes(query)) ||
                 (item.from && item.from.toLowerCase().includes(query)) ||
                 (item.to && item.to.toLowerCase().includes(query)) ||
@@ -264,17 +350,23 @@
         updateStats();
 
         // Render Table Rows
+        if (!challanTableBody) return;
         challanTableBody.innerHTML = '';
         if (filtered.length === 0) {
-            emptyState.style.display = 'block';
+            if (emptyState) emptyState.style.display = 'block';
         } else {
-            emptyState.style.display = 'none';
+            if (emptyState) emptyState.style.display = 'none';
             filtered.forEach(item => {
                 const tr = document.createElement('tr');
+                const invTag = item.invoiceNo ? `<br><small style="color:var(--accent-saffron);font-weight:600;">Inv: ${escapeHtml(item.invoiceNo)}</small>` : '';
+                const ewayTag = item.eway ? `<br><small style="color:#7E8494">EW: ${escapeHtml(item.eway)}</small>` : '';
+                const pmtBadge = item.freightType === 'PMT' ? '<br><small style="color:#7E8494">Rate PMT</small>' : '';
+
                 tr.innerHTML = `
                     <td>
                         <span class="challan-id-tag">${escapeHtml(item.challanNo)}</span>
-                        ${item.eway ? `<br><small style="color:#7E8494">EW: ${escapeHtml(item.eway)}</small>` : ''}
+                        ${invTag}
+                        ${ewayTag}
                     </td>
                     <td>${escapeHtml(formatDate(item.date))}</td>
                     <td><span class="truck-badge">${escapeHtml(item.vehicle)}</span></td>
@@ -285,9 +377,13 @@
                         <div class="party-title-text">${escapeHtml(item.consignorName)}</div>
                         <small style="color:#7E8494">To: ${escapeHtml(item.consigneeName)}</small>
                     </td>
-                    <td><strong>${escapeHtml(item.weight || '---')}</strong></td>
+                    <td>
+                        <strong>${escapeHtml(item.weight || '---')}</strong>
+                        ${item.packages ? `<br><small style="color:#7E8494">${escapeHtml(item.packages)}</small>` : ''}
+                    </td>
                     <td>
                         <strong>₹${Number(item.totalFreight || 0).toLocaleString('en-IN')}</strong>
+                        ${pmtBadge}
                         ${item.balance > 0 ? `<br><small style="color:#ff6b6b">Due: ₹${Number(item.balance).toLocaleString('en-IN')}</small>` : ''}
                     </td>
                     <td>
@@ -321,71 +417,302 @@
         const delivered = currentChallans.filter(c => c.status === 'DELIVERED').length;
         const totalFreight = currentChallans.reduce((sum, c) => sum + (Number(c.totalFreight) || 0), 0);
 
-        statTotalCount.textContent = total;
-        statInTransit.textContent = inTransit;
-        statDelivered.textContent = delivered;
-        statTotalFreight.textContent = '₹' + totalFreight.toLocaleString('en-IN');
+        if (statTotalCount) statTotalCount.textContent = total;
+        if (statInTransit) statInTransit.textContent = inTransit;
+        if (statDelivered) statDelivered.textContent = delivered;
+        if (statTotalFreight) statTotalFreight.textContent = '₹' + totalFreight.toLocaleString('en-IN');
     }
 
-    // 5. Challan Create / Edit Modal Logic
+    // 5. Dynamic Items Table Row Builder
+    function createItemRow(item = {}) {
+        const tr = document.createElement('tr');
+        tr.className = 'item-row';
+        const isPmt = fieldFreightType ? fieldFreightType.value === 'PMT' : true;
+
+        tr.innerHTML = `
+            <td>
+                <input type="text" class="item-desc" placeholder="e.g. TMT Bars 12mm / Sponge Iron" value="${escapeHtml(item.description || '')}" required>
+            </td>
+            <td>
+                <input type="text" class="item-pkgs" placeholder="e.g. 50 Bdls" value="${escapeHtml(item.packages || '')}">
+            </td>
+            <td>
+                <input type="number" step="any" min="0" class="item-qty" placeholder="e.g. 100" value="${item.quantity !== undefined && item.quantity !== '' ? item.quantity : ''}">
+            </td>
+            <td>
+                <input type="number" step="0.001" min="0" class="item-weight" placeholder="e.g. 25.50" value="${item.weight !== undefined && item.weight !== '' ? item.weight : ''}" required>
+            </td>
+            <td>
+                <input type="number" step="any" min="0" class="item-rate-pmt" placeholder="e.g. 1850" value="${item.ratePmt !== undefined && item.ratePmt !== '' ? item.ratePmt : ''}">
+            </td>
+            <td>
+                <input type="number" step="any" min="0" class="item-amount" placeholder="0" value="${item.amount !== undefined && item.amount !== '' ? item.amount : ''}" ${isPmt ? 'readonly' : ''}>
+            </td>
+            <td style="text-align: center;">
+                <button type="button" class="item-remove-btn" title="Remove row">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </td>
+        `;
+
+        const descInput = tr.querySelector('.item-desc');
+        const pkgsInput = tr.querySelector('.item-pkgs');
+        const qtyInput = tr.querySelector('.item-qty');
+        const weightInput = tr.querySelector('.item-weight');
+        const rateInput = tr.querySelector('.item-rate-pmt');
+        const amountInput = tr.querySelector('.item-amount');
+        const removeBtn = tr.querySelector('.item-remove-btn');
+
+        function onRowChange() {
+            const currentPmt = fieldFreightType ? fieldFreightType.value === 'PMT' : true;
+            const w = parseFloat(weightInput.value) || 0;
+            const r = parseFloat(rateInput.value) || 0;
+
+            if (currentPmt) {
+                amountInput.readOnly = true;
+                if (w > 0 && r > 0) {
+                    amountInput.value = Math.round(w * r);
+                } else if (r === 0 && !amountInput.value) {
+                    amountInput.value = '';
+                }
+            } else {
+                amountInput.readOnly = false;
+            }
+
+            recalculateItemsTotals();
+        }
+
+        weightInput.addEventListener('input', onRowChange);
+        rateInput.addEventListener('input', onRowChange);
+        amountInput.addEventListener('input', recalculateItemsTotals);
+        qtyInput.addEventListener('input', recalculateItemsTotals);
+        pkgsInput.addEventListener('input', recalculateItemsTotals);
+
+        removeBtn.addEventListener('click', function () {
+            const allRows = itemsTableBody.querySelectorAll('.item-row');
+            if (allRows.length > 1) {
+                tr.remove();
+                recalculateItemsTotals();
+            } else {
+                alert('At least one goods item row is required in the challan.');
+            }
+        });
+
+        return tr;
+    }
+
+    function recalculateItemsTotals() {
+        if (!itemsTableBody) return;
+        let totalPkgsCount = 0;
+        let totalQty = 0;
+        let totalWeight = 0;
+        let totalAmount = 0;
+
+        const rows = itemsTableBody.querySelectorAll('.item-row');
+        rows.forEach(row => {
+            const pkgsInput = row.querySelector('.item-pkgs');
+            const qtyInput = row.querySelector('.item-qty');
+            const weightInput = row.querySelector('.item-weight');
+            const amountInput = row.querySelector('.item-amount');
+
+            if (pkgsInput) {
+                const num = parseFloat(pkgsInput.value.replace(/[^0-9.]/g, ''));
+                if (!isNaN(num)) totalPkgsCount += num;
+            }
+            if (qtyInput) {
+                const q = parseFloat(qtyInput.value) || 0;
+                totalQty += q;
+            }
+            if (weightInput) {
+                const w = parseFloat(weightInput.value) || 0;
+                totalWeight += w;
+            }
+            if (amountInput) {
+                const a = parseFloat(amountInput.value) || 0;
+                totalAmount += a;
+            }
+        });
+
+        if (totalPkgsDisplay) {
+            totalPkgsDisplay.textContent = totalPkgsCount > 0 ? `${totalPkgsCount} Pkgs` : `${rows.length} Item(s)`;
+        }
+        if (totalQtyDisplay) {
+            totalQtyDisplay.textContent = totalQty > 0 ? totalQty.toLocaleString('en-IN') : '---';
+        }
+        if (totalWeightDisplay) {
+            totalWeightDisplay.textContent = `${totalWeight.toFixed(2)} MT`;
+        }
+        if (itemsTotalFreightDisplay) {
+            itemsTotalFreightDisplay.textContent = `₹${totalAmount.toLocaleString('en-IN')}`;
+        }
+
+        // If PMT mode is active, auto-sync total freight from row amounts
+        if (fieldFreightType && fieldFreightType.value === 'PMT') {
+            if (totalAmount > 0) {
+                if (fieldTotalFreight) {
+                    fieldTotalFreight.value = totalAmount;
+                }
+                calculateBalance();
+            }
+        }
+    }
+
+    function collectItemsFromModal() {
+        const items = [];
+        if (!itemsTableBody) return items;
+        const rows = itemsTableBody.querySelectorAll('.item-row');
+        rows.forEach(row => {
+            const desc = (row.querySelector('.item-desc').value || '').trim();
+            const pkgs = (row.querySelector('.item-pkgs').value || '').trim();
+            const qty = (row.querySelector('.item-qty').value || '').trim();
+            const weight = (row.querySelector('.item-weight').value || '').trim();
+            const ratePmt = (row.querySelector('.item-rate-pmt').value || '').trim();
+            const amount = (row.querySelector('.item-amount').value || '').trim();
+
+            if (desc || weight) {
+                items.push({
+                    description: desc,
+                    packages: pkgs,
+                    quantity: qty !== '' ? Number(qty) : '',
+                    weight: weight !== '' ? Number(weight) : 0,
+                    ratePmt: ratePmt !== '' ? Number(ratePmt) : '',
+                    amount: amount !== '' ? Number(amount) : 0
+                });
+            }
+        });
+        return items;
+    }
+
+    // Attach Add Item Row Button Listener
+    if (addItemRowBtn) {
+        addItemRowBtn.addEventListener('click', function () {
+            if (!itemsTableBody) return;
+            const newRow = createItemRow({});
+            itemsTableBody.appendChild(newRow);
+            const descInput = newRow.querySelector('.item-desc');
+            if (descInput) descInput.focus();
+            recalculateItemsTotals();
+        });
+    }
+
+    // Freight Type Basis toggle (PMT vs FIXED)
+    if (fieldFreightType) {
+        fieldFreightType.addEventListener('change', function () {
+            const isPmt = fieldFreightType.value === 'PMT';
+            const rows = itemsTableBody ? itemsTableBody.querySelectorAll('.item-row') : [];
+            rows.forEach(row => {
+                const amountInput = row.querySelector('.item-amount');
+                const weightInput = row.querySelector('.item-weight');
+                const rateInput = row.querySelector('.item-rate-pmt');
+                if (isPmt) {
+                    amountInput.readOnly = true;
+                    const w = parseFloat(weightInput.value) || 0;
+                    const r = parseFloat(rateInput.value) || 0;
+                    if (w > 0 && r > 0) {
+                        amountInput.value = Math.round(w * r);
+                    }
+                } else {
+                    amountInput.readOnly = false;
+                }
+            });
+            recalculateItemsTotals();
+        });
+    }
+
+    // 6. Challan Create / Edit Modal Logic
     function openModal(editId = null) {
+        if (!challanForm || !challanModal) return;
         challanForm.reset();
         
         if (editId) {
             const challan = currentChallans.find(c => c.id === editId);
             if (!challan) return;
             
-            modalTitle.textContent = 'Edit Consignment Note / Challan';
-            fieldId.value = challan.id;
-            fieldChallanNo.value = challan.challanNo;
-            fieldDate.value = challan.date;
-            fieldEway.value = challan.eway || '';
-            fieldVehicle.value = challan.vehicle;
-            fieldDriver.value = challan.driver || '';
-            fieldDriverPhone.value = challan.driverPhone || '';
-            fieldFrom.value = challan.from;
-            fieldTo.value = challan.to;
-            fieldConsignorName.value = challan.consignorName;
-            fieldConsignorGst.value = challan.consignorGst || '';
-            fieldConsignorAddr.value = challan.consignorAddr || '';
-            fieldConsigneeName.value = challan.consigneeName;
-            fieldConsigneeGst.value = challan.consigneeGst || '';
-            fieldConsigneeAddr.value = challan.consigneeAddr || '';
-            fieldMaterial.value = challan.material;
-            fieldPkgs.value = challan.packages || '';
-            fieldWeight.value = challan.weight;
-            fieldTotalFreight.value = challan.totalFreight;
-            fieldAdvance.value = challan.advancePaid;
-            fieldBalance.value = challan.balance;
-            fieldPaymentBasis.value = challan.paymentBasis || 'TO PAY';
-            fieldStatus.value = challan.status || 'IN_TRANSIT';
-            fieldRemarks.value = challan.remarks || '';
+            if (modalTitle) modalTitle.textContent = 'Edit Consignment Note / Challan';
+            if (fieldId) fieldId.value = challan.id;
+            if (fieldChallanNo) fieldChallanNo.value = challan.challanNo;
+            if (fieldDate) fieldDate.value = challan.date;
+            if (fieldEway) fieldEway.value = challan.eway || '';
+            if (fieldInvoiceNo) fieldInvoiceNo.value = challan.invoiceNo || '';
+            if (fieldInvoiceDate) fieldInvoiceDate.value = challan.invoiceDate || '';
+            if (fieldInvoiceValue) fieldInvoiceValue.value = challan.invoiceValue || '';
+            if (fieldVehicle) fieldVehicle.value = challan.vehicle;
+            if (fieldDriver) fieldDriver.value = challan.driver || '';
+            if (fieldDriverPhone) fieldDriverPhone.value = challan.driverPhone || '';
+            if (fieldFrom) fieldFrom.value = challan.from;
+            if (fieldTo) fieldTo.value = challan.to;
+            if (fieldConsignorName) fieldConsignorName.value = challan.consignorName;
+            if (fieldConsignorGst) fieldConsignorGst.value = challan.consignorGst || '';
+            if (fieldConsignorAddr) fieldConsignorAddr.value = challan.consignorAddr || '';
+            if (fieldConsigneeName) fieldConsigneeName.value = challan.consigneeName;
+            if (fieldConsigneeGst) fieldConsigneeGst.value = challan.consigneeGst || '';
+            if (fieldConsigneeAddr) fieldConsigneeAddr.value = challan.consigneeAddr || '';
+            if (fieldFreightType) fieldFreightType.value = challan.freightType || 'PMT';
+            if (fieldTotalFreight) fieldTotalFreight.value = challan.totalFreight || 0;
+            if (fieldAdvance) fieldAdvance.value = challan.advancePaid || 0;
+            if (fieldBalance) fieldBalance.value = challan.balance || 0;
+            if (fieldPaymentBasis) fieldPaymentBasis.value = challan.paymentBasis || 'TO PAY';
+            if (fieldStatus) fieldStatus.value = challan.status || 'IN_TRANSIT';
+            if (fieldRemarks) fieldRemarks.value = challan.remarks || '';
+
+            // Populate Item Rows
+            if (itemsTableBody) {
+                itemsTableBody.innerHTML = '';
+                let itemsList = challan.items;
+                if (!itemsList || itemsList.length === 0) {
+                    itemsList = [
+                        {
+                            description: challan.material || '',
+                            packages: challan.packages || '',
+                            quantity: challan.quantity || '',
+                            weight: parseFloat(challan.weight) || '',
+                            ratePmt: challan.ratePmt || '',
+                            amount: challan.totalFreight || ''
+                        }
+                    ];
+                }
+                itemsList.forEach(it => itemsTableBody.appendChild(createItemRow(it)));
+                recalculateItemsTotals();
+            }
         } else {
-            modalTitle.textContent = 'New Consignment Note / Challan (LR)';
-            fieldId.value = '';
+            if (modalTitle) modalTitle.textContent = 'New Consignment Note / Challan (LR)';
+            if (fieldId) fieldId.value = '';
             // Auto generate next challan number
             const nextNum = (currentChallans.length + 1).toString().padStart(3, '0');
-            fieldChallanNo.value = `BKT-2026-${nextNum}`;
-            fieldDate.value = new Date().toISOString().split('T')[0];
-            fieldAdvance.value = '0';
-            fieldBalance.value = '0';
-            fieldPaymentBasis.value = 'TO PAY';
-            fieldStatus.value = 'IN_TRANSIT';
+            if (fieldChallanNo) fieldChallanNo.value = `BKT-2026-${nextNum}`;
+            if (fieldDate) fieldDate.value = new Date().toISOString().split('T')[0];
+            if (fieldInvoiceNo) fieldInvoiceNo.value = '';
+            if (fieldInvoiceDate) fieldInvoiceDate.value = '';
+            if (fieldInvoiceValue) fieldInvoiceValue.value = '';
+            if (fieldFreightType) fieldFreightType.value = 'PMT';
+            if (fieldAdvance) fieldAdvance.value = '0';
+            if (fieldBalance) fieldBalance.value = '0';
+            if (fieldPaymentBasis) fieldPaymentBasis.value = 'TO PAY';
+            if (fieldStatus) fieldStatus.value = 'IN_TRANSIT';
+
+            // Start with 1 empty item row
+            if (itemsTableBody) {
+                itemsTableBody.innerHTML = '';
+                itemsTableBody.appendChild(createItemRow({}));
+                recalculateItemsTotals();
+            }
         }
 
         challanModal.style.display = 'flex';
     }
 
     function closeModal() {
-        challanModal.style.display = 'none';
-        challanForm.reset();
+        if (challanModal) challanModal.style.display = 'none';
+        if (challanForm) challanForm.reset();
     }
 
     // Auto calculate balance
     function calculateBalance() {
-        const total = Number(fieldTotalFreight.value) || 0;
-        const advance = Number(fieldAdvance.value) || 0;
-        fieldBalance.value = Math.max(0, total - advance);
+        const total = Number(fieldTotalFreight ? fieldTotalFreight.value : 0) || 0;
+        const advance = Number(fieldAdvance ? fieldAdvance.value : 0) || 0;
+        if (fieldBalance) {
+            fieldBalance.value = Math.max(0, total - advance);
+        }
     }
 
     if (fieldTotalFreight) fieldTotalFreight.addEventListener('input', calculateBalance);
@@ -400,32 +727,47 @@
         challanForm.addEventListener('submit', function (e) {
             e.preventDefault();
 
-            const isEdit = Boolean(fieldId.value);
+            const items = collectItemsFromModal();
+            if (items.length === 0) {
+                alert('Please enter at least one item description or weight.');
+                return;
+            }
+
+            const isEdit = Boolean(fieldId && fieldId.value);
+            const primaryMaterial = items.map(i => i.description).filter(Boolean).join(', ');
+            const primaryPkgs = items.map(i => i.packages).filter(Boolean).join(', ');
+            const totalWeightSum = items.reduce((sum, i) => sum + (Number(i.weight) || 0), 0);
+
             const challanData = {
                 id: isEdit ? fieldId.value : 'BKT-' + Date.now(),
-                challanNo: fieldChallanNo.value.trim(),
-                date: fieldDate.value,
-                eway: fieldEway.value.trim(),
-                vehicle: fieldVehicle.value.trim().toUpperCase(),
-                driver: fieldDriver.value.trim(),
-                driverPhone: fieldDriverPhone.value.trim(),
-                from: fieldFrom.value.trim(),
-                to: fieldTo.value.trim(),
-                consignorName: fieldConsignorName.value.trim(),
-                consignorGst: fieldConsignorGst.value.trim().toUpperCase(),
-                consignorAddr: fieldConsignorAddr.value.trim(),
-                consigneeName: fieldConsigneeName.value.trim(),
-                consigneeGst: fieldConsigneeGst.value.trim().toUpperCase(),
-                consigneeAddr: fieldConsigneeAddr.value.trim(),
-                material: fieldMaterial.value.trim(),
-                packages: fieldPkgs.value.trim(),
-                weight: fieldWeight.value.trim(),
-                totalFreight: Number(fieldTotalFreight.value) || 0,
-                advancePaid: Number(fieldAdvance.value) || 0,
-                balance: Number(fieldBalance.value) || 0,
-                paymentBasis: fieldPaymentBasis.value,
-                status: fieldStatus.value,
-                remarks: fieldRemarks.value.trim(),
+                challanNo: (fieldChallanNo ? fieldChallanNo.value : '').trim(),
+                date: fieldDate ? fieldDate.value : '',
+                eway: (fieldEway ? fieldEway.value : '').trim(),
+                invoiceNo: (fieldInvoiceNo ? fieldInvoiceNo.value : '').trim(),
+                invoiceDate: fieldInvoiceDate ? fieldInvoiceDate.value : '',
+                invoiceValue: Number(fieldInvoiceValue ? fieldInvoiceValue.value : 0) || '',
+                vehicle: (fieldVehicle ? fieldVehicle.value : '').trim().toUpperCase(),
+                driver: (fieldDriver ? fieldDriver.value : '').trim(),
+                driverPhone: (fieldDriverPhone ? fieldDriverPhone.value : '').trim(),
+                from: (fieldFrom ? fieldFrom.value : '').trim(),
+                to: (fieldTo ? fieldTo.value : '').trim(),
+                consignorName: (fieldConsignorName ? fieldConsignorName.value : '').trim(),
+                consignorGst: (fieldConsignorGst ? fieldConsignorGst.value : '').trim().toUpperCase(),
+                consignorAddr: (fieldConsignorAddr ? fieldConsignorAddr.value : '').trim(),
+                consigneeName: (fieldConsigneeName ? fieldConsigneeName.value : '').trim(),
+                consigneeGst: (fieldConsigneeGst ? fieldConsigneeGst.value : '').trim().toUpperCase(),
+                consigneeAddr: (fieldConsigneeAddr ? fieldConsigneeAddr.value : '').trim(),
+                items: items,
+                material: primaryMaterial,
+                packages: primaryPkgs,
+                weight: `${totalWeightSum.toFixed(2)} MT`,
+                freightType: fieldFreightType ? fieldFreightType.value : 'PMT',
+                totalFreight: Number(fieldTotalFreight ? fieldTotalFreight.value : 0) || 0,
+                advancePaid: Number(fieldAdvance ? fieldAdvance.value : 0) || 0,
+                balance: Number(fieldBalance ? fieldBalance.value : 0) || 0,
+                paymentBasis: fieldPaymentBasis ? fieldPaymentBasis.value : 'TO PAY',
+                status: fieldStatus ? fieldStatus.value : 'IN_TRANSIT',
+                remarks: (fieldRemarks ? fieldRemarks.value : '').trim(),
                 updatedAt: new Date().toISOString()
             };
 
@@ -451,37 +793,128 @@
         });
     }
 
-    // 6. Print / PDF Generator
+    // 7. Print / PDF Generator (Bilty)
     function printChallan(id) {
         const item = currentChallans.find(c => c.id === id);
         if (!item) return;
 
-        document.getElementById('printChallanNo').textContent = item.challanNo;
-        document.getElementById('printDate').textContent = formatDate(item.date);
-        document.getElementById('printEway').textContent = item.eway || 'N/A';
-        document.getElementById('printTruckNo').textContent = item.vehicle;
-        document.getElementById('printDriver').textContent = `${item.driver || '---'} ${item.driverPhone ? '(' + item.driverPhone + ')' : ''}`;
-        document.getElementById('printFrom').textContent = item.from;
-        document.getElementById('printTo').textContent = item.to;
-        document.getElementById('printConsignorName').textContent = item.consignorName;
-        document.getElementById('printConsignorGst').textContent = item.consignorGst || 'URP (Unregistered)';
-        document.getElementById('printConsignorAddr').textContent = item.consignorAddr || '---';
-        document.getElementById('printConsigneeName').textContent = item.consigneeName;
-        document.getElementById('printConsigneeGst').textContent = item.consigneeGst || 'URP (Unregistered)';
-        document.getElementById('printConsigneeAddr').textContent = item.consigneeAddr || '---';
-        document.getElementById('printPkgs').textContent = item.packages || '---';
-        document.getElementById('printMaterial').textContent = item.material;
-        document.getElementById('printWeight').textContent = item.weight;
-        document.getElementById('printPaymentBasis').textContent = item.paymentBasis;
-        document.getElementById('printRemarks').textContent = `Remarks: ${item.remarks || 'None'}`;
-        document.getElementById('printTotalFreight').textContent = `₹${Number(item.totalFreight).toLocaleString('en-IN')}`;
-        document.getElementById('printAdvancePaid').textContent = `₹${Number(item.advancePaid).toLocaleString('en-IN')}`;
-        document.getElementById('printBalanceDue').textContent = `₹${Number(item.balance).toLocaleString('en-IN')}`;
+        // Header and Meta
+        const elChallanNo = document.getElementById('printChallanNo');
+        const elDate = document.getElementById('printDate');
+        const elEway = document.getElementById('printEway');
+        const elInvoiceNo = document.getElementById('printInvoiceNo');
+        const elInvoiceDate = document.getElementById('printInvoiceDate');
+        const elInvoiceVal = document.getElementById('printInvoiceVal');
+
+        if (elChallanNo) elChallanNo.textContent = item.challanNo;
+        if (elDate) elDate.textContent = formatDate(item.date);
+        if (elEway) elEway.textContent = item.eway || 'N/A';
+        if (elInvoiceNo) elInvoiceNo.textContent = item.invoiceNo || '---';
+        if (elInvoiceDate) elInvoiceDate.textContent = item.invoiceDate ? formatDate(item.invoiceDate) : '---';
+        if (elInvoiceVal) elInvoiceVal.textContent = item.invoiceValue ? `₹${Number(item.invoiceValue).toLocaleString('en-IN')}` : '---';
+
+        // Vehicle and Route
+        const elTruckNo = document.getElementById('printTruckNo');
+        const elDriver = document.getElementById('printDriver');
+        const elFrom = document.getElementById('printFrom');
+        const elTo = document.getElementById('printTo');
+
+        if (elTruckNo) elTruckNo.textContent = item.vehicle;
+        if (elDriver) elDriver.textContent = `${item.driver || '---'} ${item.driverPhone ? '(' + item.driverPhone + ')' : ''}`;
+        if (elFrom) elFrom.textContent = item.from;
+        if (elTo) elTo.textContent = item.to;
+
+        // Parties
+        const elConsignorName = document.getElementById('printConsignorName');
+        const elConsignorGst = document.getElementById('printConsignorGst');
+        const elConsignorAddr = document.getElementById('printConsignorAddr');
+        const elConsigneeName = document.getElementById('printConsigneeName');
+        const elConsigneeGst = document.getElementById('printConsigneeGst');
+        const elConsigneeAddr = document.getElementById('printConsigneeAddr');
+
+        if (elConsignorName) elConsignorName.textContent = item.consignorName;
+        if (elConsignorGst) elConsignorGst.textContent = item.consignorGst || 'URP (Unregistered)';
+        if (elConsignorAddr) elConsignorAddr.textContent = item.consignorAddr || '---';
+        if (elConsigneeName) elConsigneeName.textContent = item.consigneeName;
+        if (elConsigneeGst) elConsigneeGst.textContent = item.consigneeGst || 'URP (Unregistered)';
+        if (elConsigneeAddr) elConsigneeAddr.textContent = item.consigneeAddr || '---';
+
+        // Dynamic Multi-Item Table in Print Sheet
+        const printGoodsTbody = document.getElementById('printGoodsTableBody');
+        if (printGoodsTbody) {
+            printGoodsTbody.innerHTML = '';
+            const items = (item.items && item.items.length > 0) ? item.items : [
+                {
+                    description: item.material || 'Goods as per invoice',
+                    packages: item.packages || '---',
+                    quantity: item.quantity || '---',
+                    weight: item.weight || '---',
+                    ratePmt: item.ratePmt || '---',
+                    amount: item.totalFreight || 0
+                }
+            ];
+
+            let sumPkgs = 0;
+            let sumQty = 0;
+            let sumWeight = 0;
+            let sumAmount = 0;
+
+            items.forEach((it, idx) => {
+                const tr = document.createElement('tr');
+                const wNum = parseFloat(it.weight) || 0;
+                const qNum = parseFloat(it.quantity) || 0;
+                const aNum = parseFloat(it.amount) || 0;
+                const pNum = parseFloat(it.packages) || 0;
+
+                if (!isNaN(pNum)) sumPkgs += pNum;
+                sumQty += qNum;
+                sumWeight += wNum;
+                sumAmount += aNum;
+
+                const wStr = !isNaN(wNum) && wNum > 0 ? `${wNum.toFixed(2)} MT` : (it.weight || '---');
+                const rStr = it.ratePmt ? `₹${Number(it.ratePmt).toLocaleString('en-IN')}` : '---';
+                const aStr = aNum > 0 ? `₹${Number(aNum).toLocaleString('en-IN')}` : '---';
+
+                tr.innerHTML = `
+                    <td style="text-align: center;">${idx + 1}</td>
+                    <td><strong>${escapeHtml(it.description || '')}</strong></td>
+                    <td>${escapeHtml(it.packages || '---')}</td>
+                    <td>${it.quantity ? escapeHtml(it.quantity.toString()) : '---'}</td>
+                    <td><strong>${wStr}</strong></td>
+                    <td>${rStr}</td>
+                    <td style="text-align: right;"><strong>${aStr}</strong></td>
+                `;
+                printGoodsTbody.appendChild(tr);
+            });
+
+            const printTotalPkgs = document.getElementById('printTotalPkgs');
+            const printTotalQty = document.getElementById('printTotalQty');
+            const printTotalWeight = document.getElementById('printTotalWeight');
+            const printTotalAmount = document.getElementById('printTotalAmount');
+
+            if (printTotalPkgs) printTotalPkgs.textContent = sumPkgs > 0 ? `${sumPkgs} Pkgs` : `${items.length} Items`;
+            if (printTotalQty) printTotalQty.textContent = sumQty > 0 ? sumQty.toLocaleString('en-IN') : '---';
+            if (printTotalWeight) printTotalWeight.textContent = `${sumWeight.toFixed(2)} MT`;
+            if (printTotalAmount) printTotalAmount.textContent = `₹${(sumAmount || item.totalFreight || 0).toLocaleString('en-IN')}`;
+        }
+
+        // Financials & Terms
+        const elPaymentBasis = document.getElementById('printPaymentBasis');
+        const elRemarks = document.getElementById('printRemarks');
+        const elTotalFreight = document.getElementById('printTotalFreight');
+        const elAdvancePaid = document.getElementById('printAdvancePaid');
+        const elBalanceDue = document.getElementById('printBalanceDue');
+
+        if (elPaymentBasis) elPaymentBasis.textContent = item.paymentBasis;
+        if (elRemarks) elRemarks.textContent = `Remarks: ${item.remarks || 'None'}`;
+        if (elTotalFreight) elTotalFreight.textContent = `₹${Number(item.totalFreight).toLocaleString('en-IN')}`;
+        if (elAdvancePaid) elAdvancePaid.textContent = `₹${Number(item.advancePaid).toLocaleString('en-IN')}`;
+        if (elBalanceDue) elBalanceDue.textContent = `₹${Number(item.balance).toLocaleString('en-IN')}`;
 
         window.print();
     }
 
-    // 7. WhatsApp Share
+    // 8. WhatsApp Share
     function shareWhatsApp(id) {
         const item = currentChallans.find(c => c.id === id);
         if (!item) return;
@@ -490,15 +923,34 @@
         msg += `*CONSIGNMENT NOTE / BILTY*\n\n`;
         msg += `*LR / Challan No:* ${item.challanNo}\n`;
         msg += `*Date:* ${formatDate(item.date)}\n`;
+        if (item.invoiceNo) {
+            msg += `*Party Invoice No:* ${item.invoiceNo}`;
+            if (item.invoiceDate) msg += ` (Dt: ${formatDate(item.invoiceDate)})`;
+            if (item.invoiceValue) msg += ` | Val: ₹${Number(item.invoiceValue).toLocaleString('en-IN')}`;
+            msg += `\n`;
+        }
         msg += `*Vehicle No:* ${item.vehicle}\n`;
         if (item.driver) msg += `*Driver:* ${item.driver} (${item.driverPhone || 'N/A'})\n`;
         msg += `*Route:* ${item.from} ➔ ${item.to}\n`;
         if (item.eway) msg += `*E-Way Bill:* ${item.eway}\n`;
         msg += `\n*Consignor (Sender):* ${item.consignorName}\n`;
         msg += `*Consignee (Receiver):* ${item.consigneeName}\n`;
-        msg += `*Material:* ${item.material} (${item.weight})\n`;
-        msg += `\n*Freight Amount:* ₹${Number(item.totalFreight).toLocaleString('en-IN')}\n`;
-        msg += `*Advance Paid:* ₹${Number(item.advancePaid).toLocaleString('en-IN')}\n`;
+
+        // Multi-Item details in WhatsApp
+        msg += `\n*Consignment Goods / Material:*\n`;
+        const items = (item.items && item.items.length > 0) ? item.items : [
+            { description: item.material, packages: item.packages, quantity: item.quantity, weight: item.weight, ratePmt: item.ratePmt, amount: item.totalFreight }
+        ];
+        items.forEach((it, i) => {
+            msg += `${i + 1}. ${it.description} | ${it.packages ? it.packages + ' | ' : ''}${it.quantity ? 'Qty: ' + it.quantity + ' | ' : ''}Wt: ${it.weight} MT`;
+            if (it.ratePmt) msg += ` @ ₹${it.ratePmt}/MT`;
+            if (it.amount) msg += ` = ₹${Number(it.amount).toLocaleString('en-IN')}`;
+            msg += `\n`;
+        });
+
+        msg += `\n*Freight Amount:* ₹${Number(item.totalFreight).toLocaleString('en-IN')}`;
+        if (item.freightType === 'PMT') msg += ` (Rate PMT)`;
+        msg += `\n*Advance Paid:* ₹${Number(item.advancePaid).toLocaleString('en-IN')}\n`;
         msg += `*Balance Due:* ₹${Number(item.balance).toLocaleString('en-IN')} (${item.paymentBasis})\n`;
         if (item.remarks) msg += `*Remarks:* ${item.remarks}\n`;
         msg += `\n_Issued by Bhrigu Kripa Transport, Dhanbad (GST: 20AKAPJ3435E1ZY)_\n`;
@@ -514,51 +966,55 @@
         }
     }
 
-    // 8. Delete Challan
+    // 9. Delete Challan
     function deleteChallan(id) {
         const item = currentChallans.find(c => c.id === id);
         if (!item) return;
 
-        const confirmed = confirm(`Are you sure you want to delete Challan ${item.challanNo} (${item.vehicle})?\n\nThis action cannot be undone.`);
-        if (confirmed) {
+        const confirmDelete = confirm(`Are you sure you want to delete Challan ${item.challanNo} (${item.vehicle})?\n\nThis action cannot be undone.`);
+        if (confirmDelete) {
             currentChallans = currentChallans.filter(c => c.id !== id);
             saveChallans(currentChallans);
             renderDashboard();
         }
     }
 
-    // 9. Backup & Export
+    // 10. Backup & Export
     if (cloudBackupBtn) {
         cloudBackupBtn.addEventListener('click', function () {
             const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(currentChallans, null, 2));
             const dlAnchor = document.createElement('a');
             dlAnchor.setAttribute('href', dataStr);
-            dlAnchor.setAttribute('download', `bkt_challans_backup_${new Date().toISOString().split('T')[0]}.json`);
+            dlAnchor.setAttribute('download', `BKT_Challans_Backup_${new Date().toISOString().split('T')[0]}.json`);
             dlAnchor.click();
-            alert('All challans backed up successfully! Keep this file safe.');
         });
     }
 
-    // Helpers
+    // 11. Formatters & Helpers
     function formatDate(dateStr) {
         if (!dateStr) return '---';
-        const parts = dateStr.split('-');
-        if (parts.length === 3) {
-            return `${parts[2]}-${parts[1]}-${parts[0]}`; // DD-MM-YYYY
+        try {
+            const [y, m, d] = dateStr.split('-');
+            if (y && m && d) return `${d}/${m}/${y}`;
+            return dateStr;
+        } catch {
+            return dateStr;
         }
-        return dateStr;
     }
 
     function formatStatus(status) {
-        if (status === 'IN_TRANSIT') return 'In Transit';
-        if (status === 'DELIVERED') return 'Delivered';
-        return 'Booked';
+        switch (status) {
+            case 'IN_TRANSIT': return 'In Transit';
+            case 'DELIVERED': return 'Delivered';
+            case 'BOOKED': return 'Booked';
+            case 'CANCELLED': return 'Cancelled';
+            default: return status;
+        }
     }
 
     function escapeHtml(text) {
         if (!text) return '';
-        return text
-            .toString()
+        return String(text)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
@@ -566,11 +1022,11 @@
             .replace(/'/g, '&#039;');
     }
 
-    // Search and filter listeners
+    // Event listeners for Toolbar
     if (searchInput) searchInput.addEventListener('input', renderDashboard);
     if (statusFilter) statusFilter.addEventListener('change', renderDashboard);
 
-    // Global Exposure for inline onclick handlers
+    // Global namespace for inline onclick handlers
     window.BKTAdmin = {
         print: printChallan,
         shareWhatsApp: shareWhatsApp,
@@ -578,7 +1034,7 @@
         delete: deleteChallan
     };
 
-    // Initialize on page load
+    // Initialize Auth & App
     document.addEventListener('DOMContentLoaded', checkAuth);
 
 })();
