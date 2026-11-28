@@ -217,6 +217,22 @@
                     </div>
                 </div>
 
+                <!-- Invoice Meta (User: Invoice details) -->
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="invoiceNo">Party Invoice No.</label>
+                        <input type="text" id="invoiceNo" placeholder="E.g., INV-9021">
+                    </div>
+                    <div class="form-group">
+                        <label for="invoiceDate">Invoice Date</label>
+                        <input type="date" id="invoiceDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="invoiceValue">Declared Invoice Value (₹)</label>
+                        <input type="number" id="invoiceValue" placeholder="E.g., 550000">
+                    </div>
+                </div>
+
                 <!-- Row 2: Vehicle & Driver -->
                 <div class="form-grid-3">
                     <div class="form-group">
@@ -280,24 +296,56 @@
                     </div>
                 </div>
 
-                <!-- Row 5: Goods Details -->
-                <div class="form-grid-3">
-                    <div class="form-group">
-                        <label for="materialDesc">Material / Cargo Description *</label>
-                        <input type="text" id="materialDesc" required placeholder="E.g., TMT Bars, Steel Plates, Machinery">
+                <!-- Row 5: Goods Details with Dynamic Multi-Item Rows, Qty & PMT -->
+                <div class="items-table-section">
+                    <div class="items-table-header">
+                        <h4>Consignment Goods &amp; Weight Details</h4>
+                        <button type="button" id="addItemRowBtn" class="btn btn-outline btn-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon-sm"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>+ Add Item Row</span>
+                        </button>
                     </div>
-                    <div class="form-group">
-                        <label for="packagesCount">Packages / No. of Articles</label>
-                        <input type="text" id="packagesCount" placeholder="E.g., 50 Bundles / Loose">
-                    </div>
-                    <div class="form-group">
-                        <label for="cargoWeight">Weight (Metric Tons / Kgs) *</label>
-                        <input type="text" id="cargoWeight" required placeholder="E.g., 22.5 MT">
+
+                    <div class="table-responsive">
+                        <table class="modal-items-table" id="modalItemsTable">
+                            <thead>
+                                <tr>
+                                    <th style="min-width: 170px;">Description of Material / Goods *</th>
+                                    <th style="width: 120px;">Packages (Pkgs)</th>
+                                    <th style="width: 110px;">Quantity (Qty)</th>
+                                    <th style="width: 120px;">Weight (MT) *</th>
+                                    <th style="width: 120px;">Rate PMT (₹/MT)</th>
+                                    <th style="width: 120px;">Amount (₹)</th>
+                                    <th style="width: 45px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsTableBody">
+                                <!-- Populated dynamically by admin.js -->
+                            </tbody>
+                            <tfoot>
+                                <tr class="items-total-row">
+                                    <td><strong>Total:</strong></td>
+                                    <td id="totalPkgsDisplay">0</td>
+                                    <td id="totalQtyDisplay">0</td>
+                                    <td id="totalWeightDisplay">0.00 MT</td>
+                                    <td>---</td>
+                                    <td id="itemsTotalFreightDisplay">₹0</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
                 </div>
 
-                <!-- Row 6: Financials -->
+                <!-- Row 6: Financials & PMT Option -->
                 <div class="form-grid-4">
+                    <div class="form-group">
+                        <label for="freightType">Freight Calculation Basis</label>
+                        <select id="freightType">
+                            <option value="PMT">Rate PMT (Per Metric Ton)</option>
+                            <option value="FIXED">Fixed / Lumpsum</option>
+                        </select>
+                    </div>
                     <div class="form-group">
                         <label for="totalFreight">Total Freight (₹) *</label>
                         <input type="number" id="totalFreight" required placeholder="45000">
@@ -310,18 +358,18 @@
                         <label for="balanceAmount">Balance Due (₹)</label>
                         <input type="number" id="balanceAmount" readonly placeholder="30000">
                     </div>
+                </div>
+
+                <!-- Row 7: Status & Notes -->
+                <div class="form-grid-3">
                     <div class="form-group">
-                        <label for="paymentBasis">Payment Basis</label>
+                        <label for="paymentBasis">Payment Mode</label>
                         <select id="paymentBasis">
                             <option value="TO PAY">To Pay (At Destination)</option>
                             <option value="PAID">Paid in Full</option>
                             <option value="TO BE BILLED">To Be Billed (Account)</option>
                         </select>
                     </div>
-                </div>
-
-                <!-- Row 7: Status & Notes -->
-                <div class="form-grid-2">
                     <div class="form-group">
                         <label for="challanStatus">Status</label>
                         <select id="challanStatus">
@@ -332,7 +380,7 @@
                     </div>
                     <div class="form-group">
                         <label for="specialRemarks">Special Instructions / Remarks</label>
-                        <input type="text" id="specialRemarks" placeholder="E.g., Unload only during daytime; Goods insured by party.">
+                        <input type="text" id="specialRemarks" placeholder="E.g., Unload during daytime; Goods insured by party.">
                     </div>
                 </div>
 
@@ -369,6 +417,13 @@
                     </div>
                     <div class="bilty-meta-row">
                         <span><strong>Date:</strong> <span id="printDate">---</span></span>
+                    </div>
+                    <div class="bilty-meta-row" id="printInvoiceMetaRow">
+                        <span><strong>Party Inv No:</strong> <span id="printInvoiceNo">---</span></span>
+                        <span style="margin-left:6px;"><strong>Inv Date:</strong> <span id="printInvoiceDate">---</span></span>
+                    </div>
+                    <div class="bilty-meta-row" id="printInvoiceValRow">
+                        <span><strong>Declared Value:</strong> <span id="printInvoiceVal">---</span></span>
                     </div>
                     <div class="bilty-meta-row">
                         <span><strong>E-Way Bill:</strong> <span id="printEway">---</span></span>
@@ -408,26 +463,31 @@
             <table class="bilty-goods-table">
                 <thead>
                     <tr>
-                        <th style="width: 10%;">No. of Pkgs</th>
-                        <th style="width: 50%;">Description of Goods / Material</th>
-                        <th style="width: 20%;">Actual Weight</th>
-                        <th style="width: 20%;">Freight Basis</th>
+                        <th style="width: 5%;">Sr.</th>
+                        <th style="width: 38%;">Description of Goods / Material</th>
+                        <th style="width: 12%;">No. of Pkgs</th>
+                        <th style="width: 10%;">Quantity</th>
+                        <th style="width: 13%;">Weight (MT)</th>
+                        <th style="width: 10%;">Rate PMT</th>
+                        <th style="width: 12%;">Amount (₹)</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td id="printPkgs">---</td>
-                        <td id="printMaterial" class="val-bold">---</td>
-                        <td id="printWeight" class="val-bold">---</td>
-                        <td id="printPaymentBasis">---</td>
-                    </tr>
-                    <tr class="empty-filler">
-                        <td>&nbsp;</td>
-                        <td><small id="printRemarks">Remarks: ---</small></td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                    </tr>
+                <tbody id="printGoodsTableBody">
+                    <!-- Populated dynamically by admin.js -->
                 </tbody>
+                <tfoot>
+                    <tr class="bilty-table-total-row">
+                        <td colspan="2"><strong>TOTAL:</strong></td>
+                        <td id="printTotalPkgs"><strong>---</strong></td>
+                        <td id="printTotalQty"><strong>---</strong></td>
+                        <td id="printTotalWeight"><strong>---</strong></td>
+                        <td>---</td>
+                        <td id="printTotalAmount"><strong>---</strong></td>
+                    </tr>
+                    <tr class="remarks-row">
+                        <td colspan="7"><small id="printRemarks">Remarks: ---</small></td>
+                    </tr>
+                </tfoot>
             </table>
 
             <!-- Financials & Terms -->
@@ -438,6 +498,7 @@
                         <li>Goods are carried at Owner’s / Consignor’s risk. Company is not liable for leakage, natural calamity, or transit hazards.</li>
                         <li>Transit insurance of cargo must be insured by the consignor/consignee.</li>
                         <li>Demurrage charges applicable if vehicle is detained over 24 hours at loading/unloading points.</li>
+                        <li>All local municipal taxes, toll charges, entry taxes and destination unloading by Consignor/Consignee.</li>
                         <li>Subject to Dhanbad jurisdiction only.</li>
                     </ol>
                 </div>
@@ -454,6 +515,10 @@
                     <div class="calc-row balance-row">
                         <span>Balance Amount:</span>
                         <strong id="printBalanceDue">₹0</strong>
+                    </div>
+                    <div class="calc-row" style="font-size: 8pt; color: #333;">
+                        <span>Payment Mode:</span>
+                        <span id="printPaymentBasis">---</span>
                     </div>
                 </div>
             </div>

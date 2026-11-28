@@ -786,6 +786,127 @@ body {
     font-weight: 700;
 }
 
+/* Dynamic Consignment Items Table */
+.items-table-section {
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.items-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.items-table-header h4 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--accent-saffron);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-icon-sm {
+    width: 14px;
+    height: 14px;
+}
+
+.modal-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.modal-items-table th {
+    background-color: rgba(255, 255, 255, 0.04);
+    padding: 8px 6px;
+    font-weight: 600;
+    text-align: left;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.modal-items-table td {
+    padding: 6px 4px;
+    border: 1px solid var(--border-subtle);
+    vertical-align: middle;
+}
+
+.modal-items-table input {
+    width: 100%;
+    padding: 7px 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.modal-items-table input:focus {
+    border-color: var(--accent-saffron);
+    box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.15);
+}
+
+.modal-items-table input[readonly] {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--accent-saffron);
+    font-weight: 600;
+    cursor: default;
+}
+
+.item-remove-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: #ff6b6b;
+    cursor: pointer;
+    padding: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.item-remove-btn:hover {
+    background: rgba(255, 107, 107, 0.15);
+    border-color: rgba(255, 107, 107, 0.3);
+}
+
+.item-remove-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.items-total-row {
+    background: rgba(255, 255, 255, 0.04);
+    font-weight: 700;
+}
+
+.items-total-row td {
+    padding: 8px 6px;
+    color: var(--text-primary);
+}
+
+.items-total-row td strong {
+    color: var(--accent-saffron);
+}
+
 .modal-footer {
     display: flex;
     align-items: center;
