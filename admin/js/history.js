@@ -182,6 +182,9 @@ function applyFiltersAndRender() {
             <a href="index.html?type=${item.docType || 'memo'}&duplicate=${encodeURIComponent(item.id)}" class="btn btn-sm btn-outline" title="Duplicate into New Document">
               📋 Duplicate
             </a>
+            <a href="index.html?type=${isLr ? 'memo' : 'lr'}&syncFrom=${encodeURIComponent(item.id)}" class="btn btn-sm btn-outline" title="Create Synced ${isLr ? 'Freight Memo' : 'Lorry Receipt'}" style="color:#0369a1; border-color:#bae6fd; background:#f0f9ff;">
+              ⇄ ${isLr ? 'To Memo' : 'To LR'}
+            </a>
             <button type="button" class="btn btn-sm btn-danger" title="Delete Record" onclick="confirmDeleteBilty('${item.id}', '${docNo}', '${item.docType || 'memo'}')">
               🗑️
             </button>

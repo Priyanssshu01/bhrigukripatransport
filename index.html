@@ -1,853 +1,767 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bhrigu Kripa Transport - Freight Settlement Memo</title>
-  
-  <!-- Print Stylesheet for exact A4 Landscape 3 Copies printing -->
-  <link rel="stylesheet" href="css/print.css?v=1.6.0">
-  <!-- Interactive App Styling -->
-  <link rel="stylesheet" href="css/style.css?v=1.6.0">
-  
-  <!-- Standalone client-side PDF export libraries (offline cached / CDN fallback) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- Security PIN Authentication (PIN: 0142) -->
-  <script src="js/auth.js?v=1.6.0"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bhrigu Kripa Transport - Reliable Pan-India truck transport and logistics services from Dhanbad, Jharkhand. Fleet capacity 4 MT to 100 MT including open body, container, and trailer vehicles.">
+    <meta name="keywords" content="Bhrigu Kripa Transport, Truck Transport Dhanbad, Logistics Jharkhand, Cargo booking India, Heavy trailers 100MT, FTL Dhanbad, Transport Govindpur">
+    <meta name="author" content="Bhrigu Kripa Transport">
+    <title>Bhrigu Kripa Transport | Truck Transport Services Dhanbad, Jharkhand</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Top App Navigation Bar -->
-  <header class="app-header no-print">
-    <div class="brand-section">
-      <div class="brand-icon">
-        <img src="assets/logo.png" alt="BKT" onerror="this.src=''; this.innerText='BKT'">
-      </div>
-      <div class="brand-text">
-        <h1>Bhrigu Kripa Transport</h1>
-        <p>Freight Settlement Memo (Bilty / Challan) System</p>
-      </div>
-    </div>
+    <!-- Sticky Header -->
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo-area">
+                <div class="rishi-badge">
+                    <img src="bhrigu_rishi.png" alt="Bhrigu Rishi Logo" class="rishi-img">
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">BHRIGU KRIPA</span>
+                    <span class="brand-sub">TRANSPORT</span>
+                </div>
+            </div>
+            
+            <!-- Navigation Desktop -->
+            <nav class="nav-menu" id="navMenu">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#fleet" class="nav-link">Fleet</a>
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#area" class="nav-link">Service Area</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </nav>
 
-    <div class="nav-links">
-      <div class="challan-pill">
-        <span id="header-next-label" style="color:inherit; font-size:inherit; font-weight:inherit;">Next Challan:</span> <span id="header-next-challan">101</span>
-      </div>
-      <a href="index.html" class="nav-btn active">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        New Bilty
-      </a>
-      <a href="history.html" class="nav-btn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        History &amp; Search
-      </a>
-      <a href="settings.html" class="nav-btn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        Settings
-      </a>
-      <button type="button" class="nav-btn" id="btn-header-backup" title="Take a full offline backup now" style="background:#f0fdf4; color:#15803d; border-color:#bbf7d0;">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        Backup Now
-      </button>
-    </div>
-  </header>
-
-  <!-- Backup Reminder Banner -->
-  <div id="backup-reminder-banner" class="backup-reminder-banner no-print" style="display:none;">
-    <span>⚠️ <strong>Backup Reminder:</strong> You have saved documents without a recent backup. Keep your transport records safe by saving a copy to your computer.</span>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <button type="button" class="btn btn-sm btn-primary" id="btn-banner-backup">💾 Backup Now</button>
-      <button type="button" class="btn btn-sm btn-outline" id="btn-dismiss-reminder" title="Dismiss for now">✕</button>
-    </div>
-  </div>
-
-
-
-  <!-- Document Type Selector Bar (Freight Memo vs Lorry Receipt) -->
-  <div class="doctype-tabs-bar no-print">
-    <div class="doctype-tabs-left">
-      <div class="doctype-tabs">
-        <button type="button" class="doctype-tab active" id="tab-doc-memo">📑 Freight Memo</button>
-        <button type="button" class="doctype-tab" id="tab-doc-lr">📦 Lorry Receipt (LR)</button>
-      </div>
-      <div style="font-size:12.5px; color:var(--text-muted); font-weight:600;" id="doctype-indicator-text">
-        Standard Freight Memo (Challan starts at 101+)
-      </div>
-    </div>
-    <div class="doctype-sync-controls">
-      <label class="sync-toggle-pill" title="Automatically mirror Party, Route, Vehicle, Invoice, Goods, Weight, Rate PMT, Freight, Guarantee &amp; Advance between Freight Memo and Lorry Receipt">
-        <input type="checkbox" id="toggle-memo-lr-sync" checked>
-        <span>🔗 Auto-Sync Memo ↔ LR</span>
-      </label>
-      <button type="button" id="btn-sync-other-doc" class="btn btn-sm btn-secondary" title="Copy all shared fields to the other document and switch tab">
-        ⇄ Copy to LR
-      </button>
-    </div>
-  </div>
-
-  <!-- Mobile Screen Switcher -->
-  <div class="mobile-view-toggle no-print">
-    <button type="button" class="btn btn-primary" id="btn-toggle-editor">📝 Edit Form</button>
-    <button type="button" class="btn btn-secondary" id="btn-toggle-preview">👁️ Live Preview</button>
-  </div>
-
-  <!-- Workspace Container: Form on Left, Live Preview on Right -->
-  <div class="workspace-container">
-    
-    <!-- LEFT: Form Editor Pane -->
-    <div class="editor-pane no-print">
-      <div class="pane-header">
-        <div class="pane-title">
-          <span id="editor-pane-title">🚚 Freight Memo Entry Form</span>
+            <div class="header-cta">
+                <a href="tel:+919572832737" class="btn btn-call-header">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                    </svg>
+                    <span>+91 9572832737</span>
+                </a>
+                <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Theme">
+                    <!-- Sun Icon (Dark Mode active) -->
+                    <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-12.37c-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41zm-12.37 12.37c-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41z"/>
+                    </svg>
+                    <!-- Moon Icon (Light Mode active) -->
+                    <svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12.3 22h-.1c-5.5 0-10-4.5-10-10 0-4.8 3.5-8.9 8.2-9.8.6-.1 1.2.3 1.3.9.1.6-.2 1.2-.8 1.4-3.1 1.2-5.2 4.2-5.2 7.5 0 4.4 3.6 8 8 8 3.3 0 6.3-2 7.5-5.2.2-.6.8-.9 1.4-.8.6.1 1 .7.9 1.3C21.2 18.5 17.1 22 12.3 22z"/>
+                    </svg>
+                </button>
+                <button class="hamburger-menu" id="hamburgerBtn" aria-label="Toggle Navigation">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
         </div>
-        <div class="action-cluster-right">
-          <button type="button" class="btn btn-sm btn-secondary" id="btn-print-test-page" title="Prints 1 test document marked TEST without saving or using a number">
-            📄 Print Test Page
-          </button>
-          <button type="button" class="btn btn-sm btn-secondary" id="btn-mark-manual-modal" title="Skip or record a number used manually">
-            ✍️ Mark Manual Pad / CN No.
-          </button>
-          <button type="button" class="btn btn-sm btn-outline" id="btn-reset-form" title="Clear form for a new document">
-            🔄 New
-          </button>
-        </div>
-      </div>
+    </header>
 
-      <!-- Form Inputs Scroll Area -->
-      <form id="bilty-form" class="form-scroll-area" autocomplete="off" onsubmit="return false;">
-
-        <!-- Section 1: Challan No, Date, Route -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>1. Challan &amp; Route Information</span>
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label class="form-label" for="field-challan-no">
-                <span>Challan No. <span class="required">*</span></span>
-                <button type="button" id="btn-unlock-number" class="btn btn-sm btn-outline" style="padding: 1px 6px; font-size:11px;">Change Number</button>
-              </label>
-              <div class="challan-input-group">
-                <input type="number" id="field-challan-no" class="form-control" readonly required>
-              </div>
-              <div id="challan-warning-hint" class="form-hint">Next available number. No clash detected.</div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-date">Date <span class="required">*</span></label>
-              <input type="date" id="field-date" class="form-control" required>
-            </div>
-          </div>
-
-          <div class="form-grid-2" style="margin-top: 10px;">
-            <div class="form-group">
-              <label class="form-label" for="field-from">FROM (Origin) <span class="required">*</span></label>
-              <input type="text" id="field-from" class="form-control" placeholder="e.g. Dhanbad / Govindpur" required list="route-suggestions">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-to">TO (Destination) <span class="required">*</span></label>
-              <input type="text" id="field-to" class="form-control" placeholder="e.g. Kolkata / Patna / Ranchi" required list="route-suggestions">
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 2: Consignor, Consignee & Address -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>2. Consignor &amp; Consignee (Parties)</span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="field-consignor">Name of Consignor <span class="required">*</span></label>
-            <input type="text" id="field-consignor" class="form-control" placeholder="Sender / Consignor Name" required list="party-suggestions">
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="field-consignee">Name of Consignee</label>
-            <input type="text" id="field-consignee" class="form-control" placeholder="Receiver / Consignee Name" list="party-suggestions">
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="field-address">Delivery Address / Destination</label>
-            <input type="text" id="field-address" class="form-control" placeholder="Complete address / delivery site">
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="field-party-gstin">Party GSTIN (Optional)</label>
-            <input type="text" id="field-party-gstin" class="form-control" placeholder="Leave blank if unregistered" maxlength="15" style="text-transform: uppercase;">
-            <div class="form-hint">Optional: 15-character Party GSTIN (leave blank if unregistered)</div>
-          </div>
-        </div>
-
-        <!-- Section 3: Description of Goods & Freight -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>3. Goods, Invoice &amp; Freight Settlement</span>
-            <button type="button" class="btn btn-sm btn-secondary" id="btn-add-goods-row">+ Add Item Row</button>
-          </div>
-
-          <!-- Party Invoice Metadata -->
-          <div class="form-grid-3" style="margin-bottom: 12px; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" for="field-invoice-no">Party Invoice No.</label>
-              <input type="text" id="field-invoice-no" class="form-control" placeholder="e.g. INV-9021">
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" for="field-invoice-date">Invoice Date</label>
-              <input type="date" id="field-invoice-date" class="form-control">
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" for="field-invoice-value">Declared Value (₹)</label>
-              <input type="number" id="field-invoice-value" class="form-control" placeholder="e.g. 550000">
-            </div>
-          </div>
-
-          <!-- Main Commodity Row with Description, Pkgs, Qty, Weight MT, Rate PMT -->
-          <div class="form-group">
-            <label class="form-label" for="field-one-truck-load">One Truck Load (Main Commodity) <span class="required">*</span></label>
-            <input type="text" id="field-one-truck-load" class="form-control" placeholder="e.g. TMT Bars / Coal / Cement / Industrial Machinery">
-          </div>
-
-          <div class="form-grid-4" style="margin-top: 8px;">
-            <div class="form-group">
-              <label class="form-label" for="field-packages">Packages / Bundles</label>
-              <input type="text" id="field-packages" class="form-control" placeholder="e.g. 50 Bdls / 200 Bags">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="field-quantity">Quantity (Qty)</label>
-              <input type="number" step="any" min="0" id="field-quantity" class="form-control" placeholder="e.g. 100">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="field-actual-weight">Weight (MT) <span class="required">*</span></label>
-              <input type="number" step="0.001" min="0" id="field-actual-weight" class="form-control" placeholder="e.g. 25.500" style="font-weight:700;">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="field-rate-pmt">Rate PMT (₹/MT)</label>
-              <input type="number" step="any" min="0" id="field-rate-pmt" class="form-control" placeholder="e.g. 1850">
-            </div>
-          </div>
-
-          <div id="goods-items-container">
-            <!-- Dynamic extra commodity rows appear here -->
-          </div>
-
-          <!-- Financials: Freight Basis (PMT vs Fixed), Freight Amount, Advance -->
-          <div class="form-grid-3" style="margin-top: 10px;">
-            <div class="form-group">
-              <label class="form-label" for="field-freight-type">Freight Calculation Basis</label>
-              <select id="field-freight-type" class="form-control">
-                <option value="PMT" selected>Rate PMT (Weight × Rate/MT)</option>
-                <option value="FIXED">Fixed / Lumpsum</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-freight">Freight Amount (₹) <span class="required">*</span></label>
-              <input type="number" id="field-freight" class="form-control" placeholder="e.g. 45000" style="font-size:15px; font-weight:700; color:#0f172a;">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-advance">Advance Paid (₹)</label>
-              <input type="number" id="field-advance" class="form-control" placeholder="e.g. 5000">
-              <div id="memo-balance-hint" class="form-hint" style="font-weight:700; color:#b91c1c;"></div>
-            </div>
-          </div>
-
-          <div class="form-grid-3" style="margin-top: 8px;">
-            <div class="form-group">
-              <label class="form-label" for="field-guarantee-charge">Guarantee Charge (₹)</label>
-              <input type="number" id="field-guarantee-charge" class="form-control" placeholder="e.g. 500">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-shortage">Shortage Clause</label>
-              <select id="field-shortage" class="form-control">
-                <option value="upto 300 / 200 / 100 Kgs. not disputable">upto 300 / 200 / 100 Kgs. not disputable</option>
-                <option value="upto 300 Kgs. not disputable">upto 300 Kgs. not disputable</option>
-                <option value="upto 200 Kgs. not disputable">upto 200 Kgs. not disputable</option>
-                <option value="upto 100 Kgs. not disputable">upto 100 Kgs. not disputable</option>
-                <option value="No Shortage Allowed">No Shortage Allowed</option>
-                <option value="As per weighbridge slip">As per weighbridge slip</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-payment-type">Payment Type</label>
-              <select id="field-payment-type" class="form-control">
-                <option value="TO PAY" selected>TO PAY</option>
-                <option value="PAID">PAID</option>
-                <option value="TO BE BILLED">TO BE BILLED</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-top: 8px;">
-            <label class="form-label" for="field-risk">Risk Condition</label>
-            <input type="text" id="field-risk" class="form-control" value="OWNER'S RISK">
-          </div>
-        </div>
-
-        <!-- Section 4: Vehicle & Owner Details -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>4. Truck &amp; Owner Details</span>
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label class="form-label" for="field-truck-no">Truck No. <span class="required">*</span></label>
-              <input type="text" id="field-truck-no" class="form-control" placeholder="e.g. JH10AN1234" list="truck-suggestions" style="text-transform: uppercase; font-weight:700;">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-owner-name">Owner's Name</label>
-              <input type="text" id="field-owner-name" class="form-control" placeholder="Truck Owner Name">
-            </div>
-          </div>
-
-          <div class="form-grid-2" style="margin-top: 8px;">
-            <div class="form-group">
-              <label class="form-label" for="field-owner-address">Owner's Address</label>
-              <input type="text" id="field-owner-address" class="form-control" placeholder="Owner City / Address">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-owner-phone">Owner's Ph. No.</label>
-              <input type="tel" id="field-owner-phone" class="form-control" placeholder="10-digit mobile" maxlength="10">
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 5: Driver Details -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>5. Driver Details</span>
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label class="form-label" for="field-driver-name">Driver's Name</label>
-              <input type="text" id="field-driver-name" class="form-control" placeholder="Driver Full Name">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-driver-license">Driver's L. No. (License)</label>
-              <input type="text" id="field-driver-license" class="form-control" placeholder="e.g. DL-1420110012345" style="text-transform: uppercase;">
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-top: 8px;">
-            <label class="form-label" for="field-driver-address">Driver's Address</label>
-            <input type="text" id="field-driver-address" class="form-control" placeholder="Driver Village / City">
-          </div>
-        </div>
-
-      </form>
-
-      <!-- Form 2: Lorry Receipt (LR) / Consignment Note Form -->
-      <form id="lr-form" class="form-scroll-area" autocomplete="off" onsubmit="return false;" style="display:none;">
-
-        <!-- LR Section 1: CN No, Date, Delivery Type, Route -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>1. CN No., Date &amp; Route</span>
-          </div>
-
-          <div class="form-grid-3">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-cn-no">
-                <span>CN No. <span class="required">*</span></span>
-                <button type="button" id="btn-unlock-lr-number" class="btn btn-sm btn-outline" style="padding: 1px 6px; font-size:11px;">Change number</button>
-              </label>
-              <input type="number" id="field-lr-cn-no" class="form-control" readonly required>
-              <div id="lr-cn-warning-hint" class="form-hint">Next CN number.</div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-date">Date <span class="required">*</span></label>
-              <input type="date" id="field-lr-date" class="form-control" required>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-delivery-type">Delivery Type</label>
-              <select id="field-lr-delivery-type" class="form-control">
-                <option value="">-- Select Delivery Type --</option>
-                <option value="Door Delivery">Door Delivery</option>
-                <option value="Godown Delivery">Godown Delivery</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-grid-2" style="margin-top: 10px;">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-from">FROM (Origin Place) <span class="required">*</span></label>
-              <input type="text" id="field-lr-from" class="form-control" placeholder="Origin City / Terminal" list="route-suggestions" required>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-to">TO (Destination Place) <span class="required">*</span></label>
-              <input type="text" id="field-lr-to" class="form-control" placeholder="Destination City / Godown" list="route-suggestions" required>
-            </div>
-          </div>
-        </div>
-
-        <!-- LR Section 2: Consignor & Consignee Details -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>2. Consignor &amp; Consignee Details</span>
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-consignor">Consignor Name <span class="required">*</span></label>
-              <input type="text" id="field-lr-consignor" class="form-control" placeholder="Consignor / Sender Firm Name" list="party-suggestions" required>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-consignee">Consignee Name <span class="required">*</span></label>
-              <input type="text" id="field-lr-consignee" class="form-control" placeholder="Consignee / Receiver Firm Name" list="party-suggestions" required>
-            </div>
-          </div>
-
-          <div class="form-grid-2" style="margin-top: 8px;">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-consignor-addr">Consignor Address</label>
-              <input type="text" id="field-lr-consignor-addr" class="form-control" placeholder="Consignor Full Address">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-consignee-addr">Consignee Address</label>
-              <input type="text" id="field-lr-consignee-addr" class="form-control" placeholder="Consignee Full Address">
-            </div>
-          </div>
-
-          <div class="form-grid-2" style="margin-top: 8px;">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-consignor-gstin">Consignor GSTIN</label>
-              <input type="text" id="field-lr-consignor-gstin" class="form-control" placeholder="15-character GSTIN (Optional)" maxlength="15" style="text-transform:uppercase;">
-              <div id="lr-consignor-gstin-hint" class="form-hint"></div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-consignee-gstin">Consignee GSTIN</label>
-              <input type="text" id="field-lr-consignee-gstin" class="form-control" placeholder="15-character GSTIN (Optional)" maxlength="15" style="text-transform:uppercase;">
-              <div id="lr-consignee-gstin-hint" class="form-hint"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- LR Section 3: GST Responsibility -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>3. GST Payable By</span>
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-gst-payable">GST Payable By</label>
-              <select id="field-lr-gst-payable" class="form-control">
-                <option value="">-- Select --</option>
-                <option value="Consignee">Consignee</option>
-                <option value="Consignor">Consignor</option>
-                <option value="Transporter">Transporter (Bhrigu Kripa Transport)</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-gst-responsible-gstin">Responsible Party GSTIN</label>
-              <input type="text" id="field-lr-gst-responsible-gstin" class="form-control" placeholder="GSTIN of responsible party" maxlength="15" style="text-transform:uppercase;">
-              <div id="lr-gst-responsible-gstin-hint" class="form-hint"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- LR Section 4: Movement, Vehicle & E-Way Bill -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>4. Vehicle, E-Way Bill &amp; Invoice</span>
-          </div>
-
-          <div class="form-grid-3">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-vehicle-no">Vehicle No. <span class="required">*</span></label>
-              <input type="text" id="field-lr-vehicle-no" class="form-control" placeholder="e.g. JH10BZ4512" list="truck-suggestions" style="text-transform: uppercase; font-weight:700;" required>
-              <div id="lr-vehicle-hint" class="form-hint"></div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-eway-bill">E-Way Bill No. (12 digits)</label>
-              <input type="text" id="field-lr-eway-bill" class="form-control" placeholder="12-digit number" maxlength="12">
-              <div id="lr-eway-hint" class="form-hint"></div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-eway-validity">E-Way Validity Date</label>
-              <input type="date" id="field-lr-eway-validity" class="form-control">
-            </div>
-          </div>
-
-          <div class="form-grid-2" style="margin-top: 8px;">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-invoice-no">Invoice No.</label>
-              <input type="text" id="field-lr-invoice-no" class="form-control" placeholder="Customer invoice number">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-invoice-date">Invoice Date</label>
-              <input type="date" id="field-lr-invoice-date" class="form-control">
-            </div>
-          </div>
-        </div>
-
-        <!-- LR Section 5: Goods Description & Weights -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>5. Goods Description &amp; Weight</span>
-            <button type="button" class="btn btn-sm btn-secondary" id="btn-add-lr-goods-row">+ Add Item Row</button>
-          </div>
-
-          <div class="form-grid-3">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-packages">No. of Packages</label>
-              <input type="text" id="field-lr-packages" class="form-control" placeholder="e.g. 500 Bags / 12 Bdls">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-quantity">Quantity (Qty)</label>
-              <input type="number" step="any" min="0" id="field-lr-quantity" class="form-control" placeholder="e.g. 100">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-goods-value">Goods Value (₹)</label>
-              <input type="text" id="field-lr-goods-value" class="form-control" placeholder="e.g. 15,50,000">
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-top: 8px;">
-            <label class="form-label" for="field-lr-description">Description of Goods (Said to Contain) <span class="required">*</span></label>
-            <input type="text" id="field-lr-description" class="form-control" placeholder="e.g. TMT Steel Rebars / Cement / Coal" required>
-          </div>
-
-          <div id="lr-goods-items-container">
-            <!-- Dynamic extra LR commodity rows appear here -->
-          </div>
-
-          <div class="form-grid-4" style="margin-top: 8px;">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-actual-weight">Actual Weight</label>
-              <input type="text" id="field-lr-actual-weight" class="form-control" placeholder="e.g. 25.400">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-gross-weight">Gross Weight</label>
-              <input type="text" id="field-lr-gross-weight" class="form-control" placeholder="e.g. 38.200">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-charged-weight">Charged Weight</label>
-              <input type="text" id="field-lr-charged-weight" class="form-control" placeholder="e.g. 25.500">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-weight-unit">Unit</label>
-              <select id="field-lr-weight-unit" class="form-control">
-                <option value="MT">MT</option>
-                <option value="Kg">Kg</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- LR Section 6: Freight & Charges -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>6. Freight &amp; Charges</span>
-          </div>
-
-          <div class="form-grid-3" style="margin-bottom: 8px;">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-freight-type">Freight Basis</label>
-              <select id="field-lr-freight-type" class="form-control">
-                <option value="PMT" selected>Rate PMT (Weight × Rate/MT)</option>
-                <option value="FIXED">Fixed / Lumpsum</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-rate-pmt">Rate PMT (₹/MT)</label>
-              <input type="number" step="any" min="0" id="field-lr-rate-pmt" class="form-control" placeholder="e.g. 1850">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-guarantee-charge">Guarantee Charge (₹)</label>
-              <input type="number" id="field-lr-guarantee-charge" class="form-control" placeholder="e.g. 500">
-            </div>
-          </div>
-
-          <div class="form-grid-4">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-freight">Freight (₹)</label>
-              <input type="text" id="field-lr-freight" class="form-control" placeholder="e.g. 45000" style="font-weight:700;">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-advance">Advance (₹)</label>
-              <input type="text" id="field-lr-advance" class="form-control" placeholder="e.g. 10000">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-balance">Balance (₹)</label>
-              <input type="text" id="field-lr-balance" class="form-control" placeholder="Auto" style="font-weight:700;">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-payment-type">Payment Mode</label>
-              <select id="field-lr-payment-type" class="form-control">
-                <option value="">-- Select --</option>
-                <option value="TO PAY">TO PAY</option>
-                <option value="PAID">PAID</option>
-                <option value="TBB">TBB (To Be Billed)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- LR Section 7: Insurance & Remarks -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>7. Transit Insurance &amp; Remarks</span>
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-insurance-type">Insurance Status</label>
-              <select id="field-lr-insurance-type" class="form-control">
-                <option value="not_insured">Not Insured (Owner's Risk)</option>
-                <option value="insured">Customer Has Insured</option>
-              </select>
-            </div>
-
-            <div class="form-group" id="lr-ins-company-group" style="display:none;">
-              <label class="form-label" for="field-lr-insurance-company">Insurance Company</label>
-              <input type="text" id="field-lr-insurance-company" class="form-control" placeholder="Insurance company name">
-            </div>
-          </div>
-
-          <div class="form-grid-4" id="lr-ins-details-row" style="display:none; margin-top:8px;">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-insurance-policy">Policy No.</label>
-              <input type="text" id="field-lr-insurance-policy" class="form-control" placeholder="Policy No.">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-insurance-date">Policy Date</label>
-              <input type="date" id="field-lr-insurance-date" class="form-control">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-insurance-amount">Amount (₹)</label>
-              <input type="text" id="field-lr-insurance-amount" class="form-control" placeholder="Amount">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-insurance-risk">Risk Covered</label>
-              <input type="text" id="field-lr-insurance-risk" class="form-control" placeholder="e.g. All Risks">
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-top: 8px;">
-            <label class="form-label" for="field-lr-remarks">Remarks &amp; Seal Numbers</label>
-            <input type="text" id="field-lr-remarks" class="form-control" placeholder="Seal numbers or transit remarks">
-          </div>
-        </div>
-
-        <!-- LR Section 8: Driver & Owner Details -->
-        <div class="form-card">
-          <div class="form-card-title">
-            <span>8. Driver &amp; Vehicle Owner Details</span>
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-driver-name">Driver's Name</label>
-              <input type="text" id="field-lr-driver-name" class="form-control" placeholder="Driver Full Name">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-driver-license">Driver's Licence No.</label>
-              <input type="text" id="field-lr-driver-license" class="form-control" placeholder="License Number" style="text-transform: uppercase;">
-            </div>
-          </div>
-
-          <div class="form-grid-2" style="margin-top: 8px;">
-            <div class="form-group">
-              <label class="form-label" for="field-lr-owner-name">Vehicle Owner Name</label>
-              <input type="text" id="field-lr-owner-name" class="form-control" placeholder="Owner Name">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="field-lr-owner-phone">Owner Phone No.</label>
-              <input type="tel" id="field-lr-owner-phone" class="form-control" placeholder="10-digit phone" maxlength="10">
-            </div>
-          </div>
-        </div>
-
-      </form>
-
-      <!-- Sticky Action Bar at Bottom of Form -->
-      <div class="editor-bottom-bar no-print">
-        <div class="action-cluster-left">
-          <button type="button" class="btn btn-primary btn-lg" id="btn-save-bilty">
-            💾 Save Bilty
-          </button>
-        </div>
+    <main>
         
-        <div class="action-cluster-right">
-          <button type="button" class="btn btn-secondary" id="btn-print-single-modal" title="Choose which copy to print">
-            🖨️ Single Copy...
-          </button>
-          <button type="button" class="btn btn-success btn-lg" id="btn-print-all" title="Prints all 3 copies on 3 separate A4 landscape pages">
-            🖨️ Print All 3 Copies (Ctrl+P)
-          </button>
+        <!-- Hero Section -->
+        <section id="home" class="hero-section">
+            <div class="hero-bg-overlay"></div>
+            <div class="hero-container">
+                <div class="hero-content">
+                    <div class="badge-gstin">
+                        <span class="badge-label">GSTIN:</span>
+                        <span class="badge-val">20AKAPJ3435E1ZY</span>
+                    </div>
+                    <h1 class="hero-title">Reliable heavy vehicle logistics</h1>
+                    <p class="hero-tagline">Availability of all vehicles from 4 MT to 100 MT — For All Over India</p>
+                    <p class="hero-desc">Based in Dhanbad, Jharkhand, we provide trustworthy, efficient cargo transport services. Open bodies, container trucks, and heavy-duty trailers ready to move your load safely.</p>
+                    
+                    <div class="hero-actions">
+                        <a href="#contact" class="btn btn-primary btn-glow">Get a Free Quote</a>
+                        <a href="tel:+919572832737" class="btn btn-secondary">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                            </svg>
+                            Call Dispatch
+                        </a>
+                    </div>
+                    
+                    <div class="hero-features">
+                        <div class="feat-item">
+                            <span class="feat-number">4-100 MT</span>
+                            <span class="feat-text">Fleet Capacity</span>
+                        </div>
+                        <div class="feat-divider"></div>
+                        <div class="feat-item">
+                            <span class="feat-number">100%</span>
+                            <span class="feat-text">Pan-India Coverage</span>
+                        </div>
+                        <div class="feat-divider"></div>
+                        <div class="feat-item">
+                            <span class="feat-number">Govindpur</span>
+                            <span class="feat-text">Dhanbad HQ</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hero-visual">
+                    <div class="hero-card-wrapper">
+                        <img src="hero_truck.png" alt="Heavy Cargo Transport Truck" class="hero-truck-img">
+                        <div class="visual-glowing-glow"></div>
+                        <div class="quick-status-card">
+                            <div class="status-indicator animate-pulse"></div>
+                            <span>Active Across India</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section-divider"></div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="about" class="about-section">
+            <div class="container">
+                <div class="section-header text-center">
+                    <span class="section-subtitle">WHO WE ARE</span>
+                    <h2 class="section-title">Years of trust & logistical reliability</h2>
+                    <div class="title-underline"></div>
+                </div>
+                
+                <div class="about-grid">
+                    <div class="about-text-content">
+                        <p class="lead-text">At Bhrigu Kripa Transport, we keep India’s industries moving. With our base in Dhanbad, the coal and industrial capital of Jharkhand, we have built a solid reputation for dependability, safety, and operational excellence.</p>
+                        <p class="body-text">We specialize in facilitating full-truckloads (FTL), heavy industrial equipment movements, and standard cargo transport. Whether it's a 4 MT local light vehicle transport or an oversized 100 MT hydraulic trailer consignment, our operations cover all corners of India with precision timing and complete safety protocols.</p>
+                        
+                        <div class="about-pillars">
+                            <div class="pillar-card">
+                                <div class="pillar-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                </div>
+                                <div class="pillar-info">
+                                    <h3>Safe Handling</h3>
+                                    <p>Experienced drivers and staff ensuring safe transport of raw materials and heavy items.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="pillar-card">
+                                <div class="pillar-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </div>
+                                <div class="pillar-info">
+                                    <h3>On-Time Dispatch</h3>
+                                    <p>Strict schedules and robust route planning to ensure goods arrive exactly when promised.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="about-stats-showcase">
+                        <div class="stat-box box-1">
+                            <h3>Pan-India</h3>
+                            <p>Delivery capability across all states & territories.</p>
+                        </div>
+                        <div class="stat-box box-2">
+                            <h3>4 MT - 100 MT</h3>
+                            <p>Widest range of vehicles for diverse industrial cargo needs.</p>
+                        </div>
+                        <div class="stat-box box-3">
+                            <h3>Govindpur</h3>
+                            <p>Strategically situated on NH-2 (GT Road) for quick dispatch.</p>
+                        </div>
+                        <div class="stat-box box-4">
+                            <h3>GST-Compliant</h3>
+                            <p>Fully certified and compliant corporate transport vendor.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Our Fleet Section -->
+        <section id="fleet" class="fleet-section">
+            <div class="container">
+                <div class="section-header text-center">
+                    <span class="section-subtitle">OUR CAPABILITIES</span>
+                    <h2 class="section-title">Explore our heavy-duty vehicle fleet</h2>
+                    <p class="section-desc">From light commercial logistics to massive machinery freight, we supply the exact transport size for your load.</p>
+                    <div class="title-underline"></div>
+                </div>
+                
+                <!-- Fleet Tabs -->
+                <div class="fleet-tabs">
+                    <button class="fleet-tab-btn active" data-fleet="light">
+                        <span class="tab-title">Light Commercial</span>
+                        <span class="tab-subtitle">4 MT – 10 MT</span>
+                    </button>
+                    <button class="fleet-tab-btn" data-fleet="medium">
+                        <span class="tab-title">Medium & Heavy</span>
+                        <span class="tab-subtitle">10 MT – 25 MT</span>
+                    </button>
+                    <button class="fleet-tab-btn" data-fleet="heavy">
+                        <span class="tab-title">Heavy Trailers & Special</span>
+                        <span class="tab-subtitle">25 MT – 100 MT</span>
+                    </button>
+                </div>
+                
+                <!-- Fleet Display -->
+                <div class="fleet-display-wrapper">
+                    <!-- Light Fleet -->
+                    <div class="fleet-content-pane active" id="fleet-light">
+                        <div class="fleet-pane-grid">
+                            <div class="fleet-info">
+                                <div class="fleet-badge">4 MT to 10 MT Capacity</div>
+                                <h3 class="fleet-name">Light Cargo & Open Body Trucks</h3>
+                                <p class="fleet-desc">Perfect for intra-state freight, smaller consignments, fast commercial goods delivery, and agricultural supplies. These vehicles offer exceptional maneuverability and speed.</p>
+                                
+                                <ul class="fleet-spec-list">
+                                    <li><strong>Common Types:</strong> Tata 407, Mahindra Bolero Maxx, Eicher Pro open body, 14-foot containers.</li>
+                                    <li><strong>Ideal For:</strong> FMCG products, lightweight machinery, retail supplies, construction sand/bricks.</li>
+                                    <li><strong>Access:</strong> Quick dispatch and easy navigation through tight loading zones.</li>
+                                </ul>
+                                
+                                <a href="#contact" class="btn btn-primary select-fleet-btn" data-weight="7">Book This Category</a>
+                            </div>
+                            <div class="fleet-image-holder">
+                                <img src="fleet_light.png" alt="4 MT to 10 MT Light Fleet Truck" class="fleet-img">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Medium Fleet -->
+                    <div class="fleet-content-pane" id="fleet-medium">
+                        <div class="fleet-pane-grid">
+                            <div class="fleet-info">
+                                <div class="fleet-badge">10 MT to 25 MT Capacity</div>
+                                <h3 class="fleet-name">Standard Multi-Axle Cargo Trucks</h3>
+                                <p class="fleet-desc">The workhorses of industrial transport. Suitable for long-distance transport of heavy commercial loads, manufactured goods, steel items, and packed raw materials.</p>
+                                
+                                <ul class="fleet-spec-list">
+                                    <li><strong>Common Types:</strong> 6-wheeler, 10-wheeler (Tata LPT 2518 or equivalent), 12-wheeler open body and high-volume closed container trucks.</li>
+                                    <li><strong>Ideal For:</strong> Steel beams, coal cargo, industrial raw materials, bulk agricultural shipments, factory pallets.</li>
+                                    <li><strong>Protection:</strong> Weatherproof container options or heavy-duty tarpaulin open body formats.</li>
+                                </ul>
+                                
+                                <a href="#contact" class="btn btn-primary select-fleet-btn" data-weight="18">Book This Category</a>
+                            </div>
+                            <div class="fleet-image-holder">
+                                <img src="fleet_medium.png" alt="10 MT to 25 MT Medium Fleet Truck" class="fleet-img">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Heavy Fleet -->
+                    <div class="fleet-content-pane" id="fleet-heavy">
+                        <div class="fleet-pane-grid">
+                            <div class="fleet-info">
+                                <div class="fleet-badge">25 MT to 100 MT Capacity</div>
+                                <h3 class="fleet-name">Heavy-Duty & Special Multi-Axle Trailers</h3>
+                                <p class="fleet-desc">Specially designed for massive consignments, oversized machinery, infrastructure cargo, and mineral shipments. Our heavy trailer class offers maximum stability and strength for up to 100 metric tons.</p>
+                                
+                                <ul class="fleet-spec-list">
+                                    <li><strong>Common Types:</strong> Flatbed trailers, low-bed trailers, semi-low beds, and multi-axle hydraulic puller trailers.</li>
+                                    <li><strong>Ideal For:</strong> Excavators, transformers, heavy steel coils, factory boilers, wind turbine parts.</li>
+                                    <li><strong>Expertise:</strong> Experienced drivers trained for extra-heavy cargo route navigation across states.</li>
+                                </ul>
+                                
+                                <a href="#contact" class="btn btn-primary select-fleet-btn" data-weight="60">Book This Category</a>
+                            </div>
+                            <div class="fleet-image-holder">
+                                <img src="fleet_heavy.png" alt="25 MT to 100 MT Heavy Trailer" class="fleet-img">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="services-section">
+            <div class="container">
+                <div class="section-header text-center">
+                    <span class="section-subtitle">SERVICES WE PROVIDE</span>
+                    <h2 class="section-title">Tailored logistical solutions</h2>
+                    <p class="section-desc">Reliable commercial logistics solutions designed to ensure peace of mind from load booking to target delivery.</p>
+                    <div class="title-underline"></div>
+                </div>
+                
+                <div class="services-grid">
+                    <!-- Service 1 -->
+                    <div class="service-card">
+                        <div class="service-icon-box">
+                            <svg class="srv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                        </div>
+                        <h3>Full Truck Load (FTL)</h3>
+                        <p>Get a dedicated vehicle for your cargo. Ideal for heavy industrial shipments, steel coils, coal, and raw materials originating from Dhanbad and surrounding zones directly to any part of India.</p>
+                        <div class="card-accent-border"></div>
+                    </div>
+
+                    <!-- Service 2 -->
+                    <div class="service-card">
+                        <div class="service-icon-box">
+                            <svg class="srv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                        </div>
+                        <h3>Part Truck Load (PTL)</h3>
+                        <p>For mid-sized shipments that don't require an entire truck. Benefit from optimized transit paths and split costs while maintaining the same speed and safety standards.</p>
+                        <div class="card-accent-border"></div>
+                    </div>
+
+                    <!-- Service 3 -->
+                    <div class="service-card">
+                        <div class="service-icon-box">
+                            <svg class="srv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                        </div>
+                        <h3>GST Billing & Paperwork</h3>
+                        <p>A fully legitimized operations pipeline. We provide clear, GST-compliant transport bills, consignment notes (Bilty), transit documents, and e-way bill facilitation for hassle-free interstate transport.</p>
+                        <div class="card-accent-border"></div>
+                    </div>
+
+                    <!-- Service 4 -->
+                    <div class="service-card">
+                        <div class="service-icon-box">
+                            <svg class="srv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </div>
+                        <h3>All-India Route Security</h3>
+                        <p>Our fleet operators navigate the national highway grid daily. We ensure secure packaging advice, reliable route monitoring, and local support in case of unexpected delays on highways.</p>
+                        <div class="card-accent-border"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Service Area Section -->
+        <section id="area" class="area-section">
+            <div class="container">
+                <div class="area-grid">
+                    <div class="area-info-box">
+                        <span class="section-subtitle">NATIONWIDE REACH</span>
+                        <h2 class="section-title">From Dhanbad base, servicing All Over India</h2>
+                        <div class="title-underline"></div>
+                        <p class="area-text">Strategically situated at **Govindpur, Dhanbad (Jharkhand)** along the heavy-traffic **G.T. Road (NH-19 / Old NH-2)**, we are perfectly positioned at the logistical nerve center connecting eastern mineral sectors to the rest of India.</p>
+                        
+                        <div class="route-zones">
+                            <div class="zone-card">
+                                <h4>East & North East</h4>
+                                <p>Frequent dispatches to West Bengal, Orissa, Bihar, Assam, and North-Eastern States.</p>
+                            </div>
+                            <div class="zone-card">
+                                <h4>North & West</h4>
+                                <p>Major industrial corridors to Uttar Pradesh, Delhi NCR, Punjab, Rajasthan, and Gujarat.</p>
+                            </div>
+                            <div class="zone-card">
+                                <h4>Central & South</h4>
+                                <p>Logistical links to Chhattisgarh, Madhya Pradesh, Maharashtra, Karnataka, and Tamil Nadu.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="area-visual-map">
+                        <div class="map-card">
+                            <div class="map-glow-points">
+                                <div class="glow-hub" title="Dhanbad Home Base">
+                                    <div class="hub-radar"></div>
+                                    <div class="hub-dot"></div>
+                                    <span class="hub-label">Dhanbad Hub (HQ)</span>
+                                </div>
+                                
+                                <div class="glow-target target-north" style="top: 25%; left: 35%;" title="Delhi NCR Corridor"><div class="target-dot"></div><span class="target-label">Delhi</span></div>
+                                <div class="glow-target target-west" style="top: 55%; left: 15%;" title="Mumbai Corridor"><div class="target-dot"></div><span class="target-label">Mumbai</span></div>
+                                <div class="glow-target target-east" style="top: 50%; left: 75%;" title="Kolkata Port Corridor"><div class="target-dot"></div><span class="target-label">Kolkata</span></div>
+                                <div class="glow-target target-south" style="top: 80%; left: 45%;" title="Chennai Corridor"><div class="target-dot"></div><span class="target-label">Chennai</span></div>
+                            </div>
+                            
+                            <!-- Graphic representation of connections -->
+                            <svg class="map-routes-svg" viewBox="0 0 400 400">
+                                <!-- Paths from Dhanbad (x:240, y:200) to targets -->
+                                <path d="M240 200 Q190 150 140 100" class="route-line" stroke-dasharray="5,5" />
+                                <path d="M240 200 Q160 250 80 220" class="route-line" stroke-dasharray="5,5" />
+                                <path d="M240 200 Q270 200 300 200" class="route-line" stroke-dasharray="5,5" />
+                                <path d="M240 200 Q210 270 180 320" class="route-line" stroke-dasharray="5,5" />
+                            </svg>
+                            
+                            <div class="map-watermark-text">PAN INDIA LOGISTICS</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact & Interactive Booking Form -->
+        <section id="contact" class="contact-section">
+            <div class="container">
+                <div class="section-header text-center">
+                    <span class="section-subtitle">GET IN TOUCH</span>
+                    <h2 class="section-title">Book cargo space or request a quote</h2>
+                    <p class="section-desc">Submit your transport requirements and our dispatch coordinator will call you back with standard pricing options.</p>
+                    <div class="title-underline"></div>
+                </div>
+                
+                <div class="contact-grid">
+                    <!-- Form Side -->
+                    <div class="contact-form-container">
+                        <h3 class="form-box-title">Cargo Booking Estimator</h3>
+                        <p class="form-box-intro">Set cargo details below to prepare an instant WhatsApp inquiry message.</p>
+                        
+                        <form id="bookingForm" class="booking-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="clientName">Your Name *</label>
+                                    <input type="text" id="clientName" required placeholder="E.g., Rajesh Sharma">
+                                </div>
+                                <div class="form-group">
+                                    <label for="clientPhone">Mobile Number *</label>
+                                    <input type="tel" id="clientPhone" required placeholder="E.g., 9876543210">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sourceCity">Loading Location *</label>
+                                    <input type="text" id="sourceCity" required placeholder="E.g., Dhanbad, Jharkhand">
+                                </div>
+                                <div class="form-group">
+                                    <label for="destCity">Destination Location *</label>
+                                    <input type="text" id="destCity" required placeholder="E.g., Ahmedabad, Gujarat">
+                                </div>
+                            </div>
+                            
+                            <!-- Slider weight selector -->
+                            <div class="form-group">
+                                <div class="slider-header">
+                                    <label for="cargoWeight">Approximate Weight (Metric Tons):</label>
+                                    <span id="weightDisplay" class="weight-badge-display">15 MT</span>
+                                </div>
+                                <input type="range" id="cargoWeight" min="4" max="100" value="15" class="weight-range-slider">
+                                <div class="slider-marks">
+                                    <span>4 MT</span>
+                                    <span>25 MT</span>
+                                    <span>50 MT</span>
+                                    <span>75 MT</span>
+                                    <span>100 MT</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="suggestedVehicle">Suggested Vehicle Class:</label>
+                                <input type="text" id="suggestedVehicle" readonly class="suggested-vehicle-field" value="Medium & Heavy (10 MT - 25 MT)">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="cargoDescription">Describe Cargo / Instructions</label>
+                                <textarea id="cargoDescription" rows="3" placeholder="E.g., Structural Steel channels, 12 meters length, requires open body truck."></textarea>
+                            </div>
+                            
+                            <!-- DPDP Act 2023 Consumer Notice & Consent Checklist -->
+                            <div class="dpdp-compliance-card">
+                                <div class="dpdp-card-header">
+                                    <svg class="dpdp-shield-icon" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                                    </svg>
+                                    <div>
+                                        <h4 class="dpdp-card-title">DPDP Act, 2023 — Consumer Data Notice</h4>
+                                        <p class="dpdp-card-subtitle">Digital Personal Data Protection Act compliance</p>
+                                    </div>
+                                </div>
+                                <div class="dpdp-card-body">
+                                    <p class="dpdp-info-text">
+                                        <strong>Information Collected:</strong> Name, Contact Number, Pickup &amp; Drop Locations, Cargo Specifications.
+                                    </p>
+                                    <p class="dpdp-info-text">
+                                        <strong>Purpose of Collection:</strong> Exclusively for vehicle availability check, freight tariff estimation, and transport dispatch communication.
+                                    </p>
+                                    <p class="dpdp-info-text">
+                                        <strong>Your Rights:</strong> Under DPDP Act 2023, you have the right to access, correct, erase your data, or withdraw consent at any time. We never sell your data to third parties.
+                                        <a href="javascript:void(0)" class="dpdp-modal-trigger open-dpdp-modal-btn">Read Full Privacy Notice &amp; Rights &rarr;</a>
+                                    </p>
+                                </div>
+
+                                <div class="dpdp-consent-checklist">
+                                    <!-- Mandatory Service Consent -->
+                                    <label class="dpdp-checkbox-label required-consent">
+                                        <input type="checkbox" id="dpdpServiceConsent" required checked>
+                                        <span class="dpdp-checkbox-custom"></span>
+                                        <span class="dpdp-checkbox-text">
+                                            <strong>Required:</strong> I consent to Bhrigu Kripa Transport processing my contact and cargo details solely to calculate freight rates and coordinate transport dispatch as per DPDP Act, 2023. *
+                                        </span>
+                                    </label>
+
+                                    <!-- Marketing / Promotional Ads Checklist (Unbundled & Optional) -->
+                                    <div class="dpdp-marketing-box">
+                                        <div class="dpdp-marketing-header">
+                                            <span class="dpdp-badge">Consumer Checklist</span>
+                                            <span class="dpdp-badge-desc">Marketing &amp; Promotional Ads Preference</span>
+                                        </div>
+                                        <label class="dpdp-checkbox-label optional-consent">
+                                            <input type="checkbox" id="dpdpMarketingConsent">
+                                            <span class="dpdp-checkbox-custom"></span>
+                                            <span class="dpdp-checkbox-text">
+                                                <strong>Marketing / Promotional Updates:</strong> Yes, I want to receive vehicle availability alerts, discount freight rates, and festival logistics offers via WhatsApp / SMS / Call.
+                                            </span>
+                                        </label>
+                                        <p class="dpdp-optout-note">
+                                            <svg viewBox="0 0 24 24" fill="currentColor" class="dpdp-mini-icon"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                                            <strong>No Ads Choice:</strong> If you leave this box <em>unmarked</em>, you will NOT receive any marketing ads or promotional calls/messages. You can withdraw your consent anytime by contacting our Grievance Officer.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-full btn-glow">
+                                <svg class="icon-inline" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12.031 2c-5.502 0-9.969 4.468-9.969 9.97 0 1.761.461 3.479 1.336 5l-1.4 5.125 5.25-1.375c1.479.807 3.146 1.234 4.848 1.234 5.502 0 9.969-4.467 9.969-9.97 0-5.503-4.467-9.97-9.969-9.97zm5.829 14.288c-.244.693-1.427 1.353-1.956 1.442-.486.082-1.121.144-3.238-.727-2.71-1.112-4.449-3.876-4.582-4.053-.135-.178-1.095-1.458-1.095-2.781s.693-1.968.937-2.228c.244-.26.529-.325.706-.325.176 0 .353.003.504.01.162.008.379-.062.593.45.244.58.835 2.034.908 2.181.072.148.12.32.02.518-.099.2-.148.324-.296.496-.148.173-.311.385-.444.516-.148.148-.303.31-.13.607.172.297.764 1.258 1.634 2.032.112.996 1.962 1.632 2.259 1.762.296.13.469.109.643-.092.173-.201.741-.861.939-1.157.198-.297.396-.248.669-.148.273.099 1.734.817 2.032.965.297.148.496.222.569.346.073.125.073.722-.171 1.415z"/>
+                                </svg>
+                                Send Quote Inquiry via WhatsApp
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Contacts & Address Side -->
+                    <div class="contact-details-panel">
+                        <div class="contact-cards-stack">
+                            
+                            <!-- Phone Numbers -->
+                            <div class="detail-card">
+                                <div class="detail-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                </div>
+                                <div class="detail-info">
+                                    <h4>Call Dispatchers (24/7 Support)</h4>
+                                    <div class="phone-links">
+                                        <a href="tel:+919572832737" class="phone-link">+91 9572832737 (Primary)</a>
+                                        <a href="tel:+919128195216" class="phone-link">+91 9128195216</a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="detail-card">
+                                <div class="detail-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                </div>
+                                <div class="detail-info">
+                                    <h4>Email Support</h4>
+                                    <a href="mailto:bhrigukripatransport.india@gmail.com" class="email-link">bhrigukripatransport.india@gmail.com</a>
+                                </div>
+                            </div>
+
+                            <!-- Head Office -->
+                            <div class="detail-card">
+                                <div class="detail-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                </div>
+                                <div class="detail-info">
+                                    <h4>Head Office Address</h4>
+                                    <p class="address-text">Khilkanali, PO - Bhitia, Govindpur, Dhanbad, Jharkhand</p>
+                                </div>
+                            </div>
+
+                            <!-- Branch Office -->
+                            <div class="detail-card">
+                                <div class="detail-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/></svg>
+                                </div>
+                                <div class="detail-info">
+                                    <h4>Branch Office Address</h4>
+                                    <p class="address-text">G.T. Road, Kowabandh, Govindpur, Dhanbad - 828109, Jharkhand</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Google Maps Iframe -->
+                <div class="map-iframe-container">
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14598.665126815309!2d86.50570776735165!3d23.830424564883446!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f69421f1d11cb1%3A0xc3b83c27e85c2c77!2sGovindpur%2C%20Dhanbad%2C%20Jharkhand!5e0!3m2!1sen!2sin!4v1783696800000!5m2!1sen!2sin" 
+                        width="100%" 
+                        height="350" 
+                        style="border:0;" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade"
+                        title="Bhrigu Kripa Transport Location - Govindpur, Dhanbad">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand-info">
+                    <div class="footer-logo">
+                        <img src="bhrigu_rishi.png" alt="Bhrigu Rishi Logo" class="footer-rishi-img">
+                        <div class="footer-brand-text">
+                            <h3>Bhrigu Kripa Transport</h3>
+                            <p>Availability of all vehicles from 4 MT to 100 MT — For All Over India</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="footer-quick-links">
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#fleet">Our Fleet</a></li>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-legal-box">
+                    <h4>Data Protection (DPDP 2023)</h4>
+                    <ul>
+                        <li><a href="javascript:void(0)" class="open-dpdp-modal-btn">Privacy Notice &amp; Rights</a></li>
+                        <li><a href="javascript:void(0)" class="open-dpdp-modal-btn">Marketing Consent Choices</a></li>
+                        <li><a href="javascript:void(0)" class="open-dpdp-modal-btn">Grievance Redressal</a></li>
+                    </ul>
+                    <div class="dpdp-compliance-badge">
+                        <svg viewBox="0 0 24 24" fill="currentColor" class="badge-shield-icon"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                        <span>DPDP Act, 2023 Compliant</span>
+                    </div>
+                </div>
+                
+                <div class="footer-gst-box">
+                    <h4>Legitimacy &amp; Registration</h4>
+                    <div class="gst-tag">
+                        <span class="gst-title">GSTIN NO:</span>
+                        <span class="gst-number">20AKAPJ3435E1ZY</span>
+                    </div>
+                    <p class="gst-note">Government certified logistics operator under all-India carriage acts.</p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 Bhrigu Kripa Transport. All Rights Reserved. | DPDP Act, 2023 Compliant Logistics | <a href="admin.html" style="color:inherit; text-decoration:none; opacity:0.8;" title="Owner / Staff Portal">Staff Portal 🔒</a></p>
+                <div class="dev-tag">Professional Single-Page Logistics Design</div>
+            </div>
         </div>
-      </div>
+    </footer>
+
+    <!-- DPDP Act 2023 Privacy & Consumer Rights Modal -->
+    <div id="dpdpModal" class="dpdp-modal" aria-hidden="true" role="dialog" aria-labelledby="dpdpModalTitle">
+        <div class="dpdp-modal-backdrop" id="dpdpModalBackdrop"></div>
+        <div class="dpdp-modal-dialog">
+            <div class="dpdp-modal-header">
+                <div class="dpdp-modal-header-brand">
+                    <svg class="dpdp-modal-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                    </svg>
+                    <div>
+                        <h3 id="dpdpModalTitle">Consumer Privacy Notice &amp; Data Rights</h3>
+                        <p class="dpdp-law-tag">In compliance with Digital Personal Data Protection Act (DPDP Act), 2023, India</p>
+                    </div>
+                </div>
+                <button type="button" class="dpdp-modal-close" id="closeDpdpModalBtn" aria-label="Close Privacy Notice">&times;</button>
+            </div>
+            
+            <div class="dpdp-modal-body">
+                <div class="dpdp-law-summary">
+                    <p><strong>Bhrigu Kripa Transport</strong> (operating as "Data Fiduciary") is committed to protecting the privacy, confidentiality, and autonomy of every consumer, client, and visitor ("Data Principal") under the provisions of the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>.</p>
+                </div>
+
+                <div class="dpdp-section">
+                    <h4>1. Data Fiduciary Identity &amp; Contact Details</h4>
+                    <p><strong>Entity Name:</strong> Bhrigu Kripa Transport</p>
+                    <p><strong>GSTIN:</strong> 20AKAPJ3435E1ZY</p>
+                    <p><strong>Head Office:</strong> Khilkanali, PO - Bhitia, Govindpur, Dhanbad, Jharkhand</p>
+                    <p><strong>Branch Office:</strong> G.T. Road, Kowabandh, Govindpur, Dhanbad - 828109, Jharkhand</p>
+                    <p><strong>Official Email:</strong> <a href="mailto:bhrigukripatransport.india@gmail.com">bhrigukripatransport.india@gmail.com</a></p>
+                    <p><strong>Dispatcher Helplines:</strong> <a href="tel:+919572832737">+91 9572832737</a> / <a href="tel:+919128195216">+91 9128195216</a></p>
+                </div>
+
+                <div class="dpdp-section">
+                    <h4>2. What Personal Information We Collect &amp; Why</h4>
+                    <ul>
+                        <li><strong>Contact Details:</strong> Your Name, Mobile Phone Number, Business/Firm Name.</li>
+                        <li><strong>Transport Inquiry Details:</strong> Loading Source City, Delivery Destination City, Approximate Weight (4 MT to 100 MT), and Material/Cargo Description.</li>
+                        <li><strong>Specified Purpose:</strong> Collected exclusively for freight tariff calculation, vehicle availability matching (e.g. 4-10 MT light commercial, 10-25 MT medium, 25-100 MT heavy trailers), driver dispatch coordination, GST/e-way bill documentation, and responding to your direct transport quote inquiry.</li>
+                    </ul>
+                </div>
+
+                <div class="dpdp-section">
+                    <h4>3. Marketing, Promotional Ads &amp; Your Choice (Opt-In / Opt-Out)</h4>
+                    <p>Under Section 6 of the DPDP Act 2023, we enforce <strong>unbundled, voluntary consent</strong>:</p>
+                    <ul>
+                        <li>We do <strong>NOT</strong> send promotional advertisements, unsolicited marketing offers, or commercial bulk messages unless you have explicitly chosen to opt-in via our marketing checklist.</li>
+                        <li>Your request for a transport quote or booking is <strong>never conditional</strong> upon agreeing to receive marketing communications.</li>
+                        <li>If you choose to receive marketing updates, you can withdraw your consent anytime by replying "STOP" on WhatsApp or emailing our Grievance Officer.</li>
+                    </ul>
+                </div>
+
+                <div class="dpdp-section">
+                    <h4>4. Your Rights as a Consumer / Data Principal (Sections 11–14 of DPDP Act 2023)</h4>
+                    <ul>
+                        <li><strong>Right to Access Information (Section 11):</strong> You may request a summary of your personal data processed by us and the identities of transport drivers/partners with whom it was shared for transit execution.</li>
+                        <li><strong>Right to Correction &amp; Erasure (Section 12):</strong> You can request correction of inaccurate data, completion of incomplete records, or permanent erasure of your personal data once the transportation service is fulfilled.</li>
+                        <li><strong>Right of Grievance Redressal (Section 13):</strong> You have a statutory right to register a grievance with our designated Grievance Officer.</li>
+                        <li><strong>Right to Nominate (Section 14):</strong> You have the right to nominate an individual to exercise your rights in the event of death or incapacity.</li>
+                        <li><strong>Right to Withdraw Consent:</strong> You have the absolute right to withdraw consent at any stage with the same ease with which consent was given.</li>
+                    </ul>
+                </div>
+
+                <div class="dpdp-section">
+                    <h4>5. Data Retention &amp; Security Standards</h4>
+                    <p>Inquiry and contact details are stored securely and retained only for the duration necessary to satisfy freight dispatch contracts and statutory Indian taxation/GST compliance. We do not sell, rent, or trade your personal information to any third party.</p>
+                </div>
+
+                <div class="dpdp-section dpdp-grievance-highlight">
+                    <h4>6. Designated Grievance Redressal Officer</h4>
+                    <p>For any privacy queries, data access requests, deletion demands, or complaints under DPDP Act 2023, contact our Grievance Officer:</p>
+                    <div class="dpdp-officer-card">
+                        <p><strong>Designation:</strong> Data Protection &amp; Grievance Redressal Officer</p>
+                        <p><strong>Officer Name:</strong> Priyanshu Sharma</p>
+                        <p><strong>Organization:</strong> Bhrigu Kripa Transport</p>
+                        <p><strong>Email:</strong> <a href="mailto:bhrigukripatransport.india@gmail.com?subject=DPDP%20Act%20Grievance%20Request">bhrigukripatransport.india@gmail.com</a></p>
+                        <p><strong>Direct Contact:</strong> <a href="tel:+919572832737">+91 9572832737</a></p>
+                        <p><strong>Address:</strong> G.T. Road, Kowabandh, Govindpur, Dhanbad - 828109, Jharkhand</p>
+                        <p><strong>Resolution Timeline:</strong> Grievance acknowledgment within 48 hours; resolution within 7 working days.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dpdp-modal-footer">
+                <button type="button" class="btn btn-primary" id="acknowledgeDpdpBtn">I Understand My Rights</button>
+            </div>
+        </div>
     </div>
 
-    <!-- RIGHT: Live Print Preview Pane -->
-    <div class="preview-pane">
-      <div class="preview-toolbar no-print">
-        <div class="copy-tabs">
-          <button type="button" class="copy-tab-btn active" data-copy="all">All 3 Copies</button>
-          <button type="button" class="copy-tab-btn" data-copy="transporter">1. Office Copy (Pink)</button>
-          <button type="button" class="copy-tab-btn" data-copy="driver">2. Driver Copy (Yellow)</button>
-          <button type="button" class="copy-tab-btn" data-copy="consignor">3. Consignor Copy (Blue)</button>
+    <!-- Floating DPDP Act 2023 Notice Banner -->
+    <div id="dpdpBanner" class="dpdp-floating-banner" aria-live="polite">
+        <div class="dpdp-banner-content">
+            <div class="dpdp-banner-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                </svg>
+            </div>
+            <div class="dpdp-banner-text">
+                <strong>DPDP Act, 2023 Notice:</strong> We collect your cargo details solely to calculate freight quotes and dispatch vehicles. You have complete control over marketing ads, data access, and right to deletion.
+            </div>
+            <div class="dpdp-banner-actions">
+                <button type="button" class="btn btn-sm btn-outline-dpdp open-dpdp-modal-btn" id="bannerLearnMoreBtn">Learn More &amp; Rights</button>
+                <button type="button" class="btn btn-sm btn-primary" id="bannerAcceptBtn">Accept &amp; Continue</button>
+            </div>
         </div>
-
-        <div class="preview-actions">
-          <button type="button" class="btn btn-sm btn-secondary" id="btn-download-pdf">
-            📥 Download PDF
-          </button>
-        </div>
-      </div>
-
-      <!-- Print Safety Tip -->
-      <div class="print-tip-banner no-print">
-        💡 <strong>Before you print:</strong> Turn ON <u>"Background graphics"</u> in the print dialog &bull; Paper size: <strong>A4</strong> &bull; Orientation: <strong>Landscape</strong> &bull; Margins: <strong>Default / None</strong> &bull; Scale: <strong>100%</strong>
-      </div>
-
-      <!-- Preview Sheets Container -->
-      <div class="preview-scroll-area">
-        <div class="print-area-wrapper" id="preview-copies-container">
-          <!-- Live rendered copies injected here -->
-        </div>
-      </div>
     </div>
 
-  </div>
+    <!-- WhatsApp Floating Action Button -->
+    <a href="https://wa.me/919128195216?text=Hello%20Bhrigu%20Kripa%20Transport.%20I%20visited%20your%20website%20and%20want%20to%20inquire%20about%20cargo%20transport." class="whatsapp-floating-btn" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+        <svg class="whatsapp-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.59-4.846c1.6.95 2.698 1.442 4.793 1.443 5.485.001 9.946-4.461 9.949-9.95.002-2.659-1.03-5.16-2.909-7.04C16.602 1.727 14.1 .688 11.443.687c-5.49 0-9.953 4.463-9.956 9.952-.001 2.115.556 3.238 1.517 4.856L1.97 21.57l6.233-1.636z"/>
+            <path d="M15.905 13.025c-.242-.12-.1.528-.432-.162l-.768-1.536a.434.434 0 0 0-.48-.23c-.156.036-.312.084-.468.12a2.38 2.38 0 0 1-1.127-1.127 12.78 12.78 0 0 0-1.802-1.802.434.434 0 0 0-.39-.026c-.198.099-.384.22-.572.338a.959.959 0 0 1-1.196-.06l-1.024-1.024a.972.972 0 0 1-.036-1.328c.174-.216.372-.408.57-.6a.458.458 0 0 0-.012-.66c-.36-.36-1.164-1.164-1.524-1.524a.46.46 0 0 0-.66.012c-.228.228-.456.456-.684.684a2.213 2.213 0 0 0-.612 1.416 5.862 5.862 0 0 0 1.284 3.12 14.28 14.28 0 0 0 4.02 4.02 5.862 5.862 0 0 0 3.12 1.284 2.213 2.213 0 0 0 1.416-.612c.228-.228.456-.456.684-.684a.46.46 0 0 0-.012-.66c-.36-.36-1.164-1.164-1.524-1.524a.464.464 0 0 0-.162-.108z"/>
+        </svg>
+    </a>
 
-  <!-- Main Screen Footer: App Version -->
-  <footer class="app-footer no-print" style="text-align:center; padding:16px 8px; font-size:11px; color:var(--text-muted); border-top:1px solid var(--border); margin-top:24px;">
-    <span>Bhrigu Kripa Transport Billing System &bull; <span id="app-version-display">v1.2.0</span></span>
-  </footer>
-
-  <!-- Modal: Print Single Copy -->
-  <div class="modal-overlay no-print" id="modal-print-single">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 class="modal-title">Select Copy to Print</h3>
-        <button type="button" class="modal-close-btn" onclick="closeModal('modal-print-single')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="margin-bottom: 14px; color:var(--text-muted);">Choose which individual copy of this Bilty you want to print on A4 landscape:</p>
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <button type="button" class="btn btn-secondary" style="justify-content:flex-start; padding:12px;" onclick="triggerPrintSingleCopy('transporter')">
-            <span style="display:inline-block; width:16px; height:16px; background:#fce7f3; border:1px solid #f472b6; border-radius:3px; margin-right:8px;"></span>
-            <strong>1. TRANSPORTER / OFFICE COPY</strong>
-          </button>
-          <button type="button" class="btn btn-secondary" style="justify-content:flex-start; padding:12px;" onclick="triggerPrintSingleCopy('driver')">
-            <span style="display:inline-block; width:16px; height:16px; background:#fef9c3; border:1px solid #facc15; border-radius:3px; margin-right:8px;"></span>
-            <strong>2. DRIVER / VEHICLE COPY</strong>
-          </button>
-          <button type="button" class="btn btn-secondary" style="justify-content:flex-start; padding:12px;" onclick="triggerPrintSingleCopy('consignor')">
-            <span style="display:inline-block; width:16px; height:16px; background:#e0f2fe; border:1px solid #38bdf8; border-radius:3px; margin-right:8px;"></span>
-            <strong>3. CONSIGNOR COPY</strong>
-          </button>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="closeModal('modal-print-single')">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Mark Manual Pad Number as Used -->
-  <div class="modal-overlay no-print" id="modal-mark-manual">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 class="modal-title">Mark Number as Used Manually</h3>
-        <button type="button" class="modal-close-btn" onclick="closeModal('modal-mark-manual')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="margin-bottom: 12px; color:var(--text-muted);">
-          If a memo or LR was hand-written on the physical paper pad while offline or away from the computer, record its number here. The software will permanently skip it to prevent number clashes.
-        </p>
-        <div class="form-group">
-          <label class="form-label" for="manual-skip-type">Document Type</label>
-          <select id="manual-skip-type" class="form-control">
-            <option value="memo">Freight Settlement Memo (Challan No.)</option>
-            <option value="lr">Lorry Receipt (CN No.)</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin-top:10px;">
-          <label class="form-label" for="manual-skip-number" id="manual-skip-label">Number to Skip</label>
-          <input type="number" id="manual-skip-number" class="form-control" style="font-size:16px; font-weight:bold;">
-        </div>
-        <div class="form-group" style="margin-top:10px;">
-          <label class="form-label" for="manual-skip-reason">Reason / Remarks</label>
-          <input type="text" id="manual-skip-reason" class="form-control" value="Written on physical pad">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="closeModal('modal-mark-manual')">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="handleMarkNumberUsedManually()">Confirm &amp; Skip Number</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="toast-container no-print"></div>
-
-  <!-- Autocomplete Suggestions Datalists -->
-  <datalist id="party-suggestions"></datalist>
-  <datalist id="truck-suggestions"></datalist>
-  <datalist id="route-suggestions">
-    <option value="Dhanbad">
-    <option value="Govindpur">
-    <option value="Ranchi">
-    <option value="Jamshedpur">
-    <option value="Bokaro">
-    <option value="Giridih">
-    <option value="Kolkata">
-    <option value="Durgapur">
-    <option value="Asansol">
-    <option value="Patna">
-    <option value="Muzaffarpur">
-    <option value="Cuttack">
-    <option value="Raipur">
-  </datalist>
-
-  <!-- Firebase Real-time Multi-Device Sync SDK (100% Free) -->
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-  
-  <!-- Application Logic Scripts -->
-  <script src="js/config.js?v=1.6.0"></script>
-  <script src="js/number-to-words.js?v=1.6.0"></script>
-  <script src="js/storage.js?v=1.6.0"></script>
-  <script src="js/cloud-sync.js?v=1.6.0"></script>
-  <script src="js/app.js?v=1.6.0"></script>
+    <!-- JS script -->
+    <script defer src="app.js"></script>
 </body>
 </html>

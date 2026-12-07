@@ -74,12 +74,17 @@ let activeLr = {
   invoiceNo: "",
   invoiceDate: "",
   packages: "",
+  quantity: "",
   descriptionOfGoods: "",
+  extraItems: [],
   actualWeight: "",
   grossWeight: "",
   chargedWeight: "",
   weightUnit: "MT",
   goodsValue: "",
+  freightType: "PMT",
+  ratePmt: "",
+  guaranteeCharge: "",
   freightAmount: "",
   advance: "",
   balanceFreight: "",
@@ -117,10 +122,15 @@ function initApp() {
     currentDocType = "memo";
   }
 
+  const syncFromId = urlParams.get("syncFrom");
+  initAutoSyncPreference();
+
   if (editId) {
     loadDocumentForEdit(editId);
   } else if (dupId) {
     loadDocumentForDuplicate(dupId);
+  } else if (syncFromId) {
+    loadDocumentForSyncedCopy(syncFromId, currentDocType);
   } else {
     initNewBilty();
     initNewLr();
@@ -205,12 +215,17 @@ function initNewLr() {
     invoiceNo: "",
     invoiceDate: "",
     packages: "",
+    quantity: "",
     descriptionOfGoods: "",
+    extraItems: [],
     actualWeight: "",
     grossWeight: "",
     chargedWeight: "",
     weightUnit: "MT",
     goodsValue: "",
+    freightType: "PMT",
+    ratePmt: "",
+    guaranteeCharge: "",
     freightAmount: "",
     advance: "",
     balanceFreight: "",
@@ -234,8 +249,21 @@ function initNewLr() {
 }
 
 function switchDocType(type) {
-  currentDocType = type === "lr" ? "lr" : "memo";
+  const nextType = type === "lr" ? "lr" : "memo";
+  if (nextType !== currentDocType && isAutoSyncEnabled() && !activeBilty.id && !activeLr.id) {
+    if (currentDocType === "memo") {
+      readMemoStateFromForm();
+    } else {
+      readLrStateFromForm();
+    }
+  }
+  currentDocType = nextType;
   currentViewCopy = "all";
+  if (currentDocType === "lr") {
+    fillLrFormFromState();
+  } else {
+    fillMemoFormFromState();
+  }
   applyDocTypeUI();
   updateLivePreview();
   updateChallanPill();
@@ -249,7 +277,12 @@ function applyDocTypeUI() {
   const paneTitle = document.getElementById("editor-pane-title");
   const indicatorText = document.getElementById("doctype-indicator-text");
   const btnSave = document.getElementById("btn-save-bilty");
+  const btnSyncDoc = document.getElementById("btn-sync-other-doc");
   const copyTabsContainer = document.querySelector(".copy-tabs");
+
+  if (btnSyncDoc) {
+    btnSyncDoc.textContent = currentDocType === "lr" ? "⇄ Copy to Memo" : "⇄ Copy to LR";
+  }
 
   if (currentDocType === "memo") {
     if (tabMemo) tabMemo.classList.add("active");
@@ -404,23 +437,26 @@ function fillMemoFormFromState() {
   document.getElementById("field-driver-license").value = activeBilty.driverLicense || "";
   document.getElementById("field-driver-address").value = activeBilty.driverAddress || "";
 
-  renderGoodsItemsRows();
+  renderGoodsItemsRows("memo");
   updateChallanWarningHint();
+  updateMemoBalanceHint();
 }
 
-function renderGoodsItemsRows() {
-  const container = document.getElementById("goods-items-container");
+function renderGoodsItemsRows(docType = "memo") {
+  const isLr = docType === "lr";
+  const container = document.getElementById(isLr ? "lr-goods-items-container" : "goods-items-container");
   if (!container) return;
+  const targetObj = isLr ? activeLr : activeBilty;
   container.innerHTML = "";
-  if (!activeBilty.extraItems || !Array.isArray(activeBilty.extraItems)) {
-    activeBilty.extraItems = [];
+  if (!targetObj.extraItems || !Array.isArray(targetObj.extraItems)) {
+    targetObj.extraItems = [];
   }
-  activeBilty.extraItems.forEach((item, idx) => {
-    container.appendChild(createGoodsItemRowElement(item, idx));
+  targetObj.extraItems.forEach((item) => {
+    container.appendChild(createGoodsItemRowElement(item, docType));
   });
 }
 
-function createGoodsItemRowElement(item, index) {
+function createGoodsItemRowElement(item, docType = "memo") {
   const row = document.createElement("div");
   row.className = "goods-item-row";
   row.innerHTML = `
@@ -441,34 +477,41 @@ function createGoodsItemRowElement(item, index) {
   const amountIn = row.querySelector(".item-amount");
   const removeBtn = row.querySelector(".btn-remove-item");
 
+  function refreshParent() {
+    if (docType === "lr") {
+      readLrStateFromForm();
+    } else {
+      readMemoStateFromForm();
+    }
+    updateLivePreview();
+  }
+
   function onRowInput() {
     const w = parseFloat(weightIn.value) || 0;
     const r = parseFloat(pmtIn.value) || 0;
     if (w > 0 && r > 0) {
       amountIn.value = Math.round(w * r);
     }
-    readMemoStateFromForm();
-    updateLivePreview();
+    refreshParent();
   }
 
   weightIn.addEventListener("input", onRowInput);
   pmtIn.addEventListener("input", onRowInput);
-  descIn.addEventListener("input", () => { readMemoStateFromForm(); updateLivePreview(); });
-  pkgsIn.addEventListener("input", () => { readMemoStateFromForm(); updateLivePreview(); });
-  qtyIn.addEventListener("input", () => { readMemoStateFromForm(); updateLivePreview(); });
-  amountIn.addEventListener("input", () => { readMemoStateFromForm(); updateLivePreview(); });
+  descIn.addEventListener("input", refreshParent);
+  pkgsIn.addEventListener("input", refreshParent);
+  qtyIn.addEventListener("input", refreshParent);
+  amountIn.addEventListener("input", refreshParent);
 
   removeBtn.addEventListener("click", () => {
     row.remove();
-    readMemoStateFromForm();
-    updateLivePreview();
+    refreshParent();
   });
 
   return row;
 }
 
-function collectGoodsItemsRows() {
-  const container = document.getElementById("goods-items-container");
+function collectGoodsItemsRows(docType = "memo") {
+  const container = document.getElementById(docType === "lr" ? "lr-goods-items-container" : "goods-items-container");
   if (!container) return [];
   const rows = container.querySelectorAll(".goods-item-row");
   const items = [];
@@ -484,6 +527,128 @@ function collectGoodsItemsRows() {
     }
   });
   return items;
+}
+
+// --- MEMO <-> LR BIDIRECTIONAL SYNC HELPERS ---
+
+function isAutoSyncEnabled() {
+  const el = document.getElementById("toggle-memo-lr-sync");
+  if (el) return el.checked;
+  return localStorage.getItem("bkt_auto_sync_memo_lr") !== "false";
+}
+
+function initAutoSyncPreference() {
+  const el = document.getElementById("toggle-memo-lr-sync");
+  if (!el) return;
+  const saved = localStorage.getItem("bkt_auto_sync_memo_lr");
+  el.checked = saved !== "false";
+  el.addEventListener("change", () => {
+    localStorage.setItem("bkt_auto_sync_memo_lr", el.checked ? "true" : "false");
+    showToast(el.checked ? "🔗 Memo ↔ LR Auto-Sync enabled" : "Auto-Sync paused (independent forms)", "info");
+  });
+}
+
+function mapPaymentMode(mode, toType) {
+  if (!mode) return "";
+  if (toType === "lr") {
+    return mode === "TO BE BILLED" ? "TBB" : mode;
+  }
+  return mode === "TBB" ? "TO BE BILLED" : mode;
+}
+
+function cloneExtraItems(items) {
+  if (!Array.isArray(items)) return [];
+  return items.map(it => ({ ...it }));
+}
+
+function syncMemoToLr(sourceMemo = activeBilty) {
+  if (!sourceMemo) return;
+  activeLr.date = sourceMemo.date || activeLr.date;
+  activeLr.from = sourceMemo.from || "";
+  activeLr.to = sourceMemo.to || "";
+  activeLr.consignor = sourceMemo.consignor || "";
+  activeLr.consignee = sourceMemo.consignee || "";
+  activeLr.consigneeAddress = sourceMemo.address || "";
+  activeLr.consignorGstin = sourceMemo.partyGstin || "";
+  activeLr.vehicleNo = sourceMemo.truckNo || "";
+  activeLr.truckNo = sourceMemo.truckNo || "";
+  activeLr.invoiceNo = sourceMemo.invoiceNo || "";
+  activeLr.invoiceDate = sourceMemo.invoiceDate || "";
+  activeLr.goodsValue = sourceMemo.invoiceValue || "";
+  activeLr.descriptionOfGoods = sourceMemo.oneTruckLoad || "";
+  activeLr.packages = sourceMemo.packages || "";
+  activeLr.quantity = sourceMemo.quantity || "";
+  activeLr.extraItems = cloneExtraItems(sourceMemo.extraItems);
+  const cleanWt = (sourceMemo.actualWeight || "").toString().replace(/\s*MT\s*$/i, "").trim();
+  activeLr.actualWeight = cleanWt;
+  if (!activeLr.chargedWeight || activeLr.chargedWeight === activeLr._lastSyncedWeight) {
+    activeLr.chargedWeight = cleanWt;
+  }
+  activeLr._lastSyncedWeight = cleanWt;
+  activeLr.freightType = sourceMemo.freightType || "PMT";
+  activeLr.ratePmt = sourceMemo.ratePmt || "";
+  activeLr.guaranteeCharge = sourceMemo.guaranteeCharge || "";
+  activeLr.freightAmount = sourceMemo.freightAmount || "";
+  activeLr.advance = sourceMemo.advance || "";
+  const due = calculateMemoBalanceDue(sourceMemo);
+  activeLr.balanceFreight = (parseMoneyAmount(sourceMemo.freightAmount) > 0 || parseMoneyAmount(sourceMemo.guaranteeCharge) > 0 || parseMoneyAmount(sourceMemo.advance) > 0)
+    ? String(due)
+    : "";
+  activeLr.paymentType = mapPaymentMode(sourceMemo.paymentType || "TO PAY", "lr");
+  activeLr.ownerName = sourceMemo.ownerName || "";
+  activeLr.ownerPhone = sourceMemo.ownerPhone || "";
+  activeLr.driverName = sourceMemo.driverName || "";
+  activeLr.driverLicense = sourceMemo.driverLicense || "";
+}
+
+function syncLrToMemo(sourceLr = activeLr) {
+  if (!sourceLr) return;
+  activeBilty.date = sourceLr.date || activeBilty.date;
+  activeBilty.from = sourceLr.from || "";
+  activeBilty.to = sourceLr.to || "";
+  activeBilty.consignor = sourceLr.consignor || "";
+  activeBilty.consignee = sourceLr.consignee || "";
+  activeBilty.address = sourceLr.consigneeAddress || sourceLr.consignorAddress || "";
+  activeBilty.partyGstin = sourceLr.consignorGstin || sourceLr.consigneeGstin || "";
+  activeBilty.truckNo = sourceLr.vehicleNo || sourceLr.truckNo || "";
+  activeBilty.invoiceNo = sourceLr.invoiceNo || "";
+  activeBilty.invoiceDate = sourceLr.invoiceDate || "";
+  activeBilty.invoiceValue = sourceLr.goodsValue || "";
+  activeBilty.oneTruckLoad = sourceLr.descriptionOfGoods || "";
+  activeBilty.packages = sourceLr.packages || "";
+  activeBilty.quantity = sourceLr.quantity || "";
+  activeBilty.extraItems = cloneExtraItems(sourceLr.extraItems);
+  activeBilty.actualWeight = sourceLr.actualWeight || sourceLr.chargedWeight || "";
+  activeBilty.freightType = sourceLr.freightType || "PMT";
+  activeBilty.ratePmt = sourceLr.ratePmt || "";
+  activeBilty.guaranteeCharge = sourceLr.guaranteeCharge || "";
+  activeBilty.freightAmount = sourceLr.freightAmount || "";
+  activeBilty.advance = sourceLr.advance || "";
+  activeBilty.balance = calculateMemoBalanceDue(activeBilty);
+  activeBilty.paymentType = mapPaymentMode(sourceLr.paymentType || "TO PAY", "memo");
+  activeBilty.ownerName = sourceLr.ownerName || "";
+  activeBilty.ownerPhone = sourceLr.ownerPhone || "";
+  activeBilty.driverName = sourceLr.driverName || "";
+  activeBilty.driverLicense = sourceLr.driverLicense || "";
+}
+
+function loadDocumentForSyncedCopy(sourceId, targetType) {
+  const item = getBiltyById(sourceId);
+  initNewBilty();
+  initNewLr();
+  if (!item) {
+    showToast("Source record not found.", "error");
+    return;
+  }
+  if (targetType === "lr") {
+    syncMemoToLr(item);
+    fillLrFormFromState();
+    showToast(`Loaded Freight Memo #${item.challanNo} into Lorry Receipt CN #${activeLr.cnNo}`, "success");
+  } else {
+    syncLrToMemo(item);
+    fillMemoFormFromState();
+    showToast(`Loaded Lorry Receipt CN #${item.cnNo || item.challanNo} into Freight Memo #${activeBilty.challanNo}`, "success");
+  }
 }
 
 function readMemoStateFromForm() {
@@ -550,6 +715,12 @@ function readMemoStateFromForm() {
   activeBilty.driverName = document.getElementById("field-driver-name").value.trim();
   activeBilty.driverLicense = document.getElementById("field-driver-license").value.trim().toUpperCase();
   activeBilty.driverAddress = document.getElementById("field-driver-address").value.trim();
+  activeBilty.balance = calculateMemoBalanceDue(activeBilty);
+  updateMemoBalanceHint();
+
+  if (isAutoSyncEnabled() && !activeBilty.id && !activeLr.id) {
+    syncMemoToLr(activeBilty);
+  }
 }
 
 function fillLrFormFromState() {
@@ -583,6 +754,7 @@ function fillLrFormFromState() {
   document.getElementById("field-lr-invoice-date").value = activeLr.invoiceDate || "";
 
   document.getElementById("field-lr-packages").value = activeLr.packages || "";
+  if (document.getElementById("field-lr-quantity")) document.getElementById("field-lr-quantity").value = activeLr.quantity || "";
   document.getElementById("field-lr-description").value = activeLr.descriptionOfGoods || "";
   document.getElementById("field-lr-actual-weight").value = activeLr.actualWeight || "";
   document.getElementById("field-lr-gross-weight").value = activeLr.grossWeight || "";
@@ -590,10 +762,15 @@ function fillLrFormFromState() {
   document.getElementById("field-lr-weight-unit").value = activeLr.weightUnit || "MT";
   document.getElementById("field-lr-goods-value").value = activeLr.goodsValue || "";
 
+  if (document.getElementById("field-lr-freight-type")) document.getElementById("field-lr-freight-type").value = activeLr.freightType || "PMT";
+  if (document.getElementById("field-lr-rate-pmt")) document.getElementById("field-lr-rate-pmt").value = activeLr.ratePmt || "";
+  if (document.getElementById("field-lr-guarantee-charge")) document.getElementById("field-lr-guarantee-charge").value = activeLr.guaranteeCharge || "";
   document.getElementById("field-lr-freight").value = activeLr.freightAmount || "";
   document.getElementById("field-lr-advance").value = activeLr.advance || "";
   document.getElementById("field-lr-balance").value = activeLr.balanceFreight || "";
   document.getElementById("field-lr-payment-type").value = activeLr.paymentType || "";
+
+  renderGoodsItemsRows("lr");
 
   document.getElementById("field-lr-insurance-type").value = activeLr.insuranceType || "not_insured";
   document.getElementById("field-lr-insurance-company").value = activeLr.insuranceCompany || "";
@@ -643,14 +820,42 @@ function readLrStateFromForm() {
   activeLr.invoiceDate = document.getElementById("field-lr-invoice-date").value;
 
   activeLr.packages = document.getElementById("field-lr-packages").value.trim();
+  activeLr.quantity = document.getElementById("field-lr-quantity") ? document.getElementById("field-lr-quantity").value.trim() : "";
   activeLr.descriptionOfGoods = document.getElementById("field-lr-description").value.trim();
+  activeLr.extraItems = collectGoodsItemsRows("lr");
   activeLr.actualWeight = document.getElementById("field-lr-actual-weight").value.trim();
   activeLr.grossWeight = document.getElementById("field-lr-gross-weight").value.trim();
   activeLr.chargedWeight = document.getElementById("field-lr-charged-weight").value.trim();
   activeLr.weightUnit = document.getElementById("field-lr-weight-unit").value;
   activeLr.goodsValue = document.getElementById("field-lr-goods-value").value.trim();
 
-  activeLr.freightAmount = document.getElementById("field-lr-freight").value.trim();
+  activeLr.freightType = document.getElementById("field-lr-freight-type") ? document.getElementById("field-lr-freight-type").value : "PMT";
+  activeLr.ratePmt = document.getElementById("field-lr-rate-pmt") ? document.getElementById("field-lr-rate-pmt").value.trim() : "";
+  activeLr.guaranteeCharge = document.getElementById("field-lr-guarantee-charge") ? document.getElementById("field-lr-guarantee-charge").value.trim() : "";
+
+  const lrFInput = document.getElementById("field-lr-freight");
+  if (activeLr.freightType === "PMT") {
+    let calcLrFreight = 0;
+    const baseWt = parseMoneyAmount(activeLr.chargedWeight) || parseMoneyAmount(activeLr.actualWeight);
+    const baseRate = parseMoneyAmount(activeLr.ratePmt);
+    if (baseWt > 0 && baseRate > 0) {
+      calcLrFreight += Math.round(baseWt * baseRate);
+    }
+    activeLr.extraItems.forEach(item => {
+      const w = parseMoneyAmount(item.weight);
+      const r = parseMoneyAmount(item.ratePmt) || baseRate;
+      if (item.amount) {
+        calcLrFreight += parseMoneyAmount(item.amount);
+      } else if (w > 0 && r > 0) {
+        calcLrFreight += Math.round(w * r);
+      }
+    });
+    if (calcLrFreight > 0 && lrFInput && document.activeElement !== lrFInput) {
+      lrFInput.value = calcLrFreight;
+    }
+  }
+
+  activeLr.freightAmount = lrFInput ? lrFInput.value.trim() : "";
   activeLr.advance = document.getElementById("field-lr-advance").value.trim();
   activeLr.balanceFreight = document.getElementById("field-lr-balance").value.trim();
   activeLr.paymentType = document.getElementById("field-lr-payment-type").value;
@@ -668,6 +873,10 @@ function readLrStateFromForm() {
   activeLr.driverLicense = document.getElementById("field-lr-driver-license").value.trim().toUpperCase();
   activeLr.ownerName = document.getElementById("field-lr-owner-name").value.trim();
   activeLr.ownerPhone = document.getElementById("field-lr-owner-phone").value.trim();
+
+  if (isAutoSyncEnabled() && !activeLr.id && !activeBilty.id) {
+    syncLrToMemo(activeLr);
+  }
 }
 
 function toggleLrInsuranceFields() {
@@ -777,16 +986,20 @@ function setupEventListeners() {
   if (lrForm) {
     const syncLr = () => {
       readLrStateFromForm();
-      const fVal = parseFloat((document.getElementById("field-lr-freight").value || "").replace(/,/g, "")) || 0;
-      const aVal = parseFloat((document.getElementById("field-lr-advance").value || "").replace(/,/g, "")) || 0;
+      const fVal = parseMoneyAmount(document.getElementById("field-lr-freight").value);
+      const gVal = parseMoneyAmount(document.getElementById("field-lr-guarantee-charge") ? document.getElementById("field-lr-guarantee-charge").value : 0);
+      const aVal = parseMoneyAmount(document.getElementById("field-lr-advance").value);
       const balEl = document.getElementById("field-lr-balance");
-      if (fVal > 0 && balEl) {
-        const bal = Math.max(0, fVal - aVal);
-        balEl.value = bal ? bal.toString() : "0";
+      if ((fVal > 0 || gVal > 0 || aVal > 0) && balEl && document.activeElement !== balEl) {
+        const bal = Math.max(0, fVal + gVal - aVal);
+        balEl.value = bal.toString();
         activeLr.balanceFreight = balEl.value;
-      } else if (!fVal && balEl && (document.getElementById("field-lr-freight").value || "") === "") {
+      } else if (!fVal && !gVal && !aVal && balEl && document.activeElement !== balEl) {
         balEl.value = "";
         activeLr.balanceFreight = "";
+      }
+      if (isAutoSyncEnabled() && !activeLr.id && !activeBilty.id) {
+        syncLrToMemo(activeLr);
       }
       validateLrNumberInput();
       validateLrFieldFeedback();
@@ -855,12 +1068,54 @@ function setupEventListeners() {
     btnAddGoodsRow.addEventListener("click", () => {
       const container = document.getElementById("goods-items-container");
       if (container) {
-        const newRow = createGoodsItemRowElement({}, container.children.length);
+        const newRow = createGoodsItemRowElement({}, "memo");
         container.appendChild(newRow);
         const descInput = newRow.querySelector(".item-desc");
         if (descInput) descInput.focus();
         readMemoStateFromForm();
         updateLivePreview();
+      }
+    });
+  }
+
+  const btnAddLrGoodsRow = document.getElementById("btn-add-lr-goods-row");
+  if (btnAddLrGoodsRow) {
+    btnAddLrGoodsRow.addEventListener("click", () => {
+      const container = document.getElementById("lr-goods-items-container");
+      if (container) {
+        const newRow = createGoodsItemRowElement({}, "lr");
+        container.appendChild(newRow);
+        const descInput = newRow.querySelector(".item-desc");
+        if (descInput) descInput.focus();
+        readLrStateFromForm();
+        updateLivePreview();
+      }
+    });
+  }
+
+  const btnSyncOtherDoc = document.getElementById("btn-sync-other-doc");
+  if (btnSyncOtherDoc) {
+    btnSyncOtherDoc.addEventListener("click", () => {
+      if (currentDocType === "memo") {
+        readMemoStateFromForm();
+        syncMemoToLr(activeBilty);
+        currentDocType = "lr";
+        currentViewCopy = "all";
+        fillLrFormFromState();
+        applyDocTypeUI();
+        updateLivePreview();
+        updateChallanPill();
+        showToast("⇄ Synced all fields from Freight Memo to Lorry Receipt!", "success");
+      } else {
+        readLrStateFromForm();
+        syncLrToMemo(activeLr);
+        currentDocType = "memo";
+        currentViewCopy = "all";
+        fillMemoFormFromState();
+        applyDocTypeUI();
+        updateLivePreview();
+        updateChallanPill();
+        showToast("⇄ Synced all fields from Lorry Receipt to Freight Memo!", "success");
       }
     });
   }
@@ -878,7 +1133,11 @@ function setupEventListeners() {
     btnReset.addEventListener("click", () => {
       const label = currentDocType === "lr" ? "Lorry Receipt (LR)" : "Freight Memo";
       if (confirm(`Clear this form and start a new ${label}?`)) {
-        if (currentDocType === "lr") {
+        if (isAutoSyncEnabled()) {
+          initNewBilty();
+          initNewLr();
+          showToast("New blank Memo & LR ready.", "info");
+        } else if (currentDocType === "lr") {
           initNewLr();
           showToast("New blank LR ready.", "info");
         } else {
@@ -1196,7 +1455,12 @@ function handleSaveBilty() {
   }
 
   populateAutocompleteDatalists();
-  showToast(`Freight Memo #${saved.challanNo} saved successfully!`, "success");
+  if (isAutoSyncEnabled() && !activeLr.id) {
+    syncMemoToLr(saved);
+    showToast(`Freight Memo #${saved.challanNo} saved! Lorry Receipt tab is also synced.`, "success");
+  } else {
+    showToast(`Freight Memo #${saved.challanNo} saved successfully!`, "success");
+  }
   checkBackupReminder();
 
   // Prepare next bilty
@@ -1263,7 +1527,12 @@ function handleSaveLr() {
   if (btnUnlockLr) btnUnlockLr.textContent = "Change number";
 
   populateAutocompleteDatalists();
-  showToast(`Lorry Receipt CN #${saved.cnNo} saved successfully!`, "success");
+  if (isAutoSyncEnabled() && !activeBilty.id) {
+    syncLrToMemo(saved);
+    showToast(`Lorry Receipt CN #${saved.cnNo} saved! Freight Memo tab is also synced.`, "success");
+  } else {
+    showToast(`Lorry Receipt CN #${saved.cnNo} saved successfully!`, "success");
+  }
   checkBackupReminder();
 
   setTimeout(() => {
@@ -1724,7 +1993,7 @@ function generateSingleCopyHTML(copy, data, formattedDate, freightWords, config)
                   ${data.ratePmt ? `<div style="font-size:8.5px; font-weight:700; color:#111; margin-bottom:1px;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ''}
                   <span class="freight-val">${data.freightAmount ? '₹ ' + formatIndianNumber(data.freightAmount) : ''}</span>
                   ${freightWords ? `<span class="freight-words">${escapeHtml(freightWords)}</span>` : ''}
-                  ${data.advance ? `<div style="font-size:8.5px; color:#b91c1c; font-weight:700; margin-top:1px;">Bal Due: ₹ ${formatIndianNumber(Math.max(0, (Number(data.freightAmount) || 0) - (Number(data.advance) || 0)))}</div>` : ''}
+                  ${(parseMoneyAmount(data.advance) > 0 || parseMoneyAmount(data.guaranteeCharge) > 0) ? `<div style="font-size:8.5px; color:#b91c1c; font-weight:700; margin-top:1px;">Bal Due: ₹ ${formatIndianNumber(calculateMemoBalanceDue(data))}</div>` : ''}
                 </div>
                 <div class="actual-weight-box">
                   <span class="actual-weight-label">Actual Weight :</span>
@@ -2041,8 +2310,18 @@ function generateSingleCopyLrHTML(copy, data, formattedDate, freightWords, confi
         </thead>
         <tbody>
           <tr class="lr-goods-row">
-            <td style="text-align: center; font-weight:700;">${escapeHtml(data.packages || "---")}</td>
-            <td style="font-weight:700;">${escapeHtml(data.descriptionOfGoods || "---")}</td>
+            <td style="text-align: center; font-weight:700;">
+              ${escapeHtml(data.packages || "---")}
+              ${data.quantity ? `<div style="font-size:7pt; font-weight:700; color:#334155;">Qty: ${escapeHtml(data.quantity)}</div>` : ""}
+            </td>
+            <td style="font-weight:700;">
+              ${escapeHtml(data.descriptionOfGoods || "---")}
+              ${data.extraItems && data.extraItems.length > 0 ? `
+                <div style="margin-top:2px; font-size:7pt; font-weight:600; border-top:0.75px dashed #94a3b8; padding-top:1.5px;">
+                  ${data.extraItems.map((it, i) => `<div>${i + 2}. ${escapeHtml(it.desc || '')} ${it.pkgs ? `(${escapeHtml(it.pkgs)})` : ''} ${it.qty ? `Qty: ${escapeHtml(it.qty)}` : ''} ${it.weight ? `Wt: ${escapeHtml(it.weight)} ${escapeHtml(data.weightUnit || "MT")}` : ''} ${it.ratePmt ? `@ ₹${it.ratePmt}/MT` : ''}</div>`).join('')}
+                </div>
+              ` : ""}
+            </td>
             <td style="text-align: center; font-weight:700;">${data.actualWeight ? `${escapeHtml(data.actualWeight)} ${escapeHtml(data.weightUnit || "MT")}` : "---"}</td>
             <td style="text-align: center; font-weight:700;">${data.grossWeight ? `${escapeHtml(data.grossWeight)} ${escapeHtml(data.weightUnit || "MT")}` : "---"}</td>
             <td style="text-align: center; font-weight:700;">${data.chargedWeight ? `${escapeHtml(data.chargedWeight)} ${escapeHtml(data.weightUnit || "MT")}` : "---"}</td>
@@ -2059,15 +2338,17 @@ function generateSingleCopyLrHTML(copy, data, formattedDate, freightWords, confi
         <div class="lr-financial-cell lr-freight-cell">
           <span class="label">FREIGHT AMOUNT</span>
           <span class="val">${data.freightAmount ? "₹ " + formatIndianNumber(data.freightAmount) : "---"}</span>
+          ${data.ratePmt ? `<div style="font-size:6.8pt; font-weight:700; color:#1e293b;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ""}
           ${freightWords ? `<div class="lr-freight-words">${escapeHtml(freightWords)}</div>` : ""}
         </div>
         <div class="lr-financial-cell">
-          <span class="label">ADVANCE PAID</span>
+          <span class="label">ADVANCE / GUARANTEE</span>
           <span class="val">${data.advance ? "₹ " + formatIndianNumber(data.advance) : "₹ 0"}</span>
+          ${parseMoneyAmount(data.guaranteeCharge) > 0 ? `<div style="font-size:6.8pt; font-weight:700; color:#111;">Guarantee: +₹ ${formatIndianNumber(data.guaranteeCharge)}</div>` : ""}
         </div>
         <div class="lr-financial-cell">
           <span class="label">BALANCE FREIGHT</span>
-          <span class="val">${data.balanceFreight !== "" && data.balanceFreight !== undefined ? "₹ " + formatIndianNumber(data.balanceFreight) : "---"}</span>
+          <span class="val">${(data.balanceFreight !== "" && data.balanceFreight !== undefined) || parseMoneyAmount(data.guaranteeCharge) > 0 ? "₹ " + formatIndianNumber(data.balanceFreight !== "" && data.balanceFreight !== undefined ? data.balanceFreight : calculateMemoBalanceDue(data)) : "---"}</span>
         </div>
         <div class="lr-financial-cell">
           <span class="label">PAYMENT MODE</span>
@@ -2289,9 +2570,37 @@ function formatDateDisplay(isoStr) {
   return isoStr;
 }
 
+function parseMoneyAmount(val) {
+  if (val === null || val === undefined || val === "") return 0;
+  const num = parseFloat(String(val).replace(/,/g, "").trim());
+  return isNaN(num) ? 0 : num;
+}
+
+function calculateMemoBalanceDue(data) {
+  const freight = parseMoneyAmount(data && data.freightAmount);
+  const guarantee = parseMoneyAmount(data && data.guaranteeCharge);
+  const advance = parseMoneyAmount(data && data.advance);
+  return Math.max(0, freight + guarantee - advance);
+}
+
+function updateMemoBalanceHint() {
+  const hint = document.getElementById("memo-balance-hint");
+  if (!hint) return;
+  const freight = parseMoneyAmount(activeBilty.freightAmount);
+  const guarantee = parseMoneyAmount(activeBilty.guaranteeCharge);
+  const advance = parseMoneyAmount(activeBilty.advance);
+  if (freight > 0 || guarantee > 0 || advance > 0) {
+    const due = Math.max(0, freight + guarantee - advance);
+    hint.textContent = `Bal Due: ₹ ${formatIndianNumber(due)}${guarantee > 0 ? ' (Freight + Guarantee - Advance)' : ''}`;
+  } else {
+    hint.textContent = "";
+  }
+}
+
 function formatIndianNumber(numStr) {
-  if (!numStr) return "";
+  if (numStr === null || numStr === undefined || numStr === "") return "";
   const clean = String(numStr).replace(/,/g, "").trim();
+  if (!clean) return "";
   const n = parseFloat(clean);
   if (isNaN(n)) return numStr;
   return n.toLocaleString("en-IN");

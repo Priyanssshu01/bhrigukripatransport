@@ -78,7 +78,15 @@ const BKT_CLOUD = {
       let updated = false;
 
       cloudBilties.forEach((cb) => {
-        const idx = localBilties.findIndex(lb => lb.id === cb.id || String(lb.challanNo) === String(cb.challanNo));
+        const cbType = cb.docType || "memo";
+        const cbNo = String(cbType === "lr" ? (cb.cnNo || cb.challanNo) : cb.challanNo);
+        const idx = localBilties.findIndex(lb => {
+          if (lb.id === cb.id) return true;
+          const lbType = lb.docType || "memo";
+          if (lbType !== cbType) return false;
+          const lbNo = String(lbType === "lr" ? (lb.cnNo || lb.challanNo) : lb.challanNo);
+          return lbNo === cbNo;
+        });
         if (idx === -1) {
           localBilties.push(cb);
           updated = true;

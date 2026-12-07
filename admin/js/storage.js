@@ -582,8 +582,19 @@ function exportBiltiesToCSV(filterFn = null) {
     const docNo = isLr ? (b.cnNo || b.challanNo || "") : (b.challanNo || "");
     const consignorGstin = b.consignorGstin || b.partyGstin || "";
     const consigneeGstin = b.consigneeGstin || b.partyGstin || "";
-    const descText = b.descriptionOfGoods || b.oneTruckLoad || (Array.isArray(b.goodsItems) ? b.goodsItems.map(i => i.text || "").join(" | ") : "");
-    const balance = b.balanceFreight !== undefined ? b.balanceFreight : (b.balance || "");
+    const baseDesc = b.descriptionOfGoods || b.oneTruckLoad || (Array.isArray(b.goodsItems) ? b.goodsItems.map(i => i.text || "").join(" | ") : "");
+    const extraDesc = Array.isArray(b.extraItems) && b.extraItems.length ? b.extraItems.map(i => i.desc || "").filter(Boolean).join(" | ") : "";
+    const descText = [baseDesc, extraDesc].filter(Boolean).join(" | ");
+    const parseAmt = (v) => {
+      const n = parseFloat(String(v || "").replace(/,/g, "").trim());
+      return isNaN(n) ? 0 : n;
+    };
+    const memoComputedBalance = (b.freightAmount || b.guaranteeCharge || b.advance)
+      ? Math.max(0, parseAmt(b.freightAmount) + parseAmt(b.guaranteeCharge) - parseAmt(b.advance))
+      : "";
+    const balance = isLr
+      ? (b.balanceFreight !== undefined ? b.balanceFreight : "")
+      : memoComputedBalance;
 
     return [
       escapeCSV(typeLabel),
