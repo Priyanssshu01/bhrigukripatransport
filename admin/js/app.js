@@ -2512,6 +2512,29 @@ function updateChallanWarningHint() {
   }
 }
 
+window.refreshNumbersAfterCloudSync = function () {
+  if (typeof activeBilty !== "undefined" && activeBilty && !activeBilty.id && isNumberLocked) {
+    const nextNo = getNextChallanNumber();
+    if (Number(activeBilty.challanNo) !== Number(nextNo)) {
+      activeBilty.challanNo = nextNo;
+      const challanEl = document.getElementById("field-challan-no");
+      if (challanEl) challanEl.value = nextNo;
+      updateChallanWarningHint();
+      updateLivePreview();
+    }
+  }
+  if (typeof activeLr !== "undefined" && activeLr && !activeLr.id && isLrNumberLocked) {
+    const nextCn = getNextLrNumber();
+    if (Number(activeLr.cnNo) !== Number(nextCn)) {
+      activeLr.cnNo = nextCn;
+      const cnEl = document.getElementById("field-lr-cn-no");
+      if (cnEl) cnEl.value = nextCn;
+      if (typeof updateLrWarningHint === "function") updateLrWarningHint();
+      updateLivePreview();
+    }
+  }
+};
+
 function populateAutocompleteDatalists() {
   const parties = getSavedParties();
   const partyList = document.getElementById("party-suggestions");

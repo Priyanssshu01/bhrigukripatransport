@@ -60,11 +60,26 @@ function loadSettingsUI() {
 
   // Cloud Sync
   if (typeof BKT_CLOUD !== "undefined") {
-    const cloudCfg = BKT_CLOUD.getConfig();
+    const cloudCfg = BKT_CLOUD.getConfig() || {};
+    const providerSelect = document.getElementById("cloud-provider");
+    const cfUrlInput = document.getElementById("cloud-cf-url");
+    const cfKeyInput = document.getElementById("cloud-cf-key");
     const urlInput = document.getElementById("cloud-db-url");
-    if (urlInput && cloudCfg && cloudCfg.databaseURL) {
+
+    const activeProvider = cloudCfg.provider || (cloudCfg.databaseURL && !cloudCfg.workerURL ? "firebase" : "cloudflare");
+    if (providerSelect) {
+      providerSelect.value = activeProvider;
+    }
+    if (cfUrlInput && cloudCfg.workerURL) {
+      cfUrlInput.value = cloudCfg.workerURL;
+    }
+    if (cfKeyInput) {
+      cfKeyInput.value = cloudCfg.syncKey || "0142";
+    }
+    if (urlInput && cloudCfg.databaseURL) {
       urlInput.value = cloudCfg.databaseURL;
     }
+    toggleCloudProviderPanels(activeProvider);
   }
 
   renderSkippedNumbersTable();
@@ -250,22 +265,145 @@ function setupSettingsEventListeners() {
     }
   });
 
+  const providerSelect = document.getElementById("cloud-provider");
+  if (providerSelect) {
+    providerSelect.addEventListener("change", (e) => {
+      toggleCloudProviderPanels(e.target.value);
+    });
+  }
+
+  const btnToggleCfKey = document.getElementById("btn-toggle-cf-key");
+  if (btnToggleCfKey) {
+    btnToggleCfKey.addEventListener("click", () => {
+      const cfKeyInput = document.getElementById("cloud-cf-key");
+      if (!cfKeyInput) return;
+      const isHidden = cfKeyInput.type === "password";
+      cfKeyInput.type = isHidden ? "text" : "password";
+      btnToggleCfKey.textContent = isHidden ? "🙈 Hide" : "👁️ Show";
+    });
+  }
+
+  const btnCopyWorker = document.getElementById("btn-copy-worker-code");
+  if (btnCopyWorker) {
+    btnCopyWorker.addEventListener("click", async () => {
+      const setFeedback = (msg, isErr) => setCloudSyncFeedback(msg, isErr);
+      try {
+        const resp = await fetch("cloudflare-sync-worker.js?v=1.7.0", { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const code = await resp.text();
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(code);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        showToast("✅ Cloudflare Worker code copied! Paste in Edit Code.", "success");
+        setFeedback("✅ Worker code copied to clipboard! Now paste it into Cloudflare Worker → Edit Code and click Deploy.", false);
+      } catch (err) {
+        setFeedback("Open admin/cloudflare-sync-worker.js directly from GitHub/folder if clipboard copy is blocked on local file://.", true);
+        showToast("Could not auto-fetch worker file locally.", "info");
+      }
+    });
+  }
+
   // Cloud Sync Connect / Save
   const btnSaveCloud = document.getElementById("btn-save-cloud-sync");
   if (btnSaveCloud) {
-    btnSaveCloud.addEventListener("click", () => {
+    btnSaveCloud.addEventListener("click", async () => {
+      const provider = providerSelect ? providerSelect.value : "cloudflare";
+      if (typeof BKT_CLOUD === "undefined") return;
+
+      if (provider === "cloudflare") {
+        const rawUrl = (document.getElementById("cloud-cf-url").value || "").trim();
+        const syncKey = (document.getElementById("cloud-cf-key").value || "").trim() || "0142";
+        if (!rawUrl) {
+          alert("Please enter your Cloudflare Worker URL (e.g. https://bkt-sync.your-subdomain.workers.dev)");
+          return;
+        }
+        const workerURL = BKT_CLOUD.normalizeWorkerUrl(rawUrl);
+        document.getElementById("cloud-cf-url").value = workerURL;
+
+        const origLabel = btnSaveCloud.textContent;
+        btnSaveCloud.disabled = true;
+        btnSaveCloud.textContent = "Connecting...";
+        setCloudSyncFeedback("🟡 Testing Cloudflare Worker connection...", false);
+
+        try {
+          await BKT_CLOUD.testConnection(workerURL, syncKey);
+          BKT_CLOUD.saveConfig({
+            enabled: true,
+            provider: "cloudflare",
+            workerURL,
+            syncKey
+          });
+          const res = await BKT_CLOUD.syncNow({ force: true });
+          if (!res.ok) {
+            throw new Error(res.error || "Sync verification failed");
+          }
+          BKT_CLOUD.init();
+          const engine = (res.storage || "d1").toUpperCase();
+          const c = res.counts || {};
+          const summary = `✅ Connected via Cloudflare ${engine}! Synced ${c.memos || 0} memos/LRs, ${c.parties || 0} parties, ${c.vehicles || 0} vehicles.`;
+          setCloudSyncFeedback(summary, false);
+          showToast(`☁️ Cloudflare ${engine} Live Sync Enabled!`, "success");
+        } catch (err) {
+          setCloudSyncFeedback("❌ " + (err && err.message ? err.message : "Failed to connect"), true);
+          showToast("Cloudflare connection failed: " + (err && err.message ? err.message : "Error"), "error");
+        } finally {
+          btnSaveCloud.disabled = false;
+          btnSaveCloud.textContent = origLabel;
+        }
+        return;
+      }
+
       const url = (document.getElementById("cloud-db-url").value || "").trim();
       if (!url) {
         alert("Please enter your Firebase Database URL (e.g. https://your-project-default-rtdb.firebaseio.com)");
         return;
       }
-      if (typeof BKT_CLOUD !== "undefined") {
-        BKT_CLOUD.saveConfig({
-          enabled: true,
-          databaseURL: url
+      BKT_CLOUD.saveConfig({
+        enabled: true,
+        provider: "firebase",
+        databaseURL: url
+      });
+      showToast("☁️ Cloud Sync enabled! Connecting...", "success");
+      setTimeout(() => location.reload(), 1000);
+    });
+  }
+
+  // Cloud Sync Manual Refresh
+  const btnSyncNow = document.getElementById("btn-sync-now-cloud");
+  if (btnSyncNow) {
+    btnSyncNow.addEventListener("click", async () => {
+      if (typeof BKT_CLOUD === "undefined") return;
+      const rawUrl = (document.getElementById("cloud-cf-url").value || "").trim();
+      const syncKey = (document.getElementById("cloud-cf-key").value || "").trim() || "0142";
+      const orig = btnSyncNow.textContent;
+      btnSyncNow.disabled = true;
+      btnSyncNow.textContent = "Syncing...";
+      setCloudSyncFeedback("🟡 Syncing with Cloudflare...", false);
+
+      try {
+        const res = await BKT_CLOUD.syncNow({
+          force: true,
+          workerURL: rawUrl || undefined,
+          syncKey
         });
-        showToast("☁️ Cloud Sync enabled! Connecting...", "success");
-        setTimeout(() => location.reload(), 1000);
+        if (!res.ok) throw new Error(res.error || "Sync failed");
+        const engine = (res.storage || "d1").toUpperCase();
+        const c = res.counts || {};
+        setCloudSyncFeedback(`✅ Synced (${engine}) at ${new Date().toLocaleTimeString()}: ${c.memos || 0} delta records.`, false);
+        showToast("✅ Cloudflare sync complete!", "success");
+      } catch (err) {
+        setCloudSyncFeedback("❌ " + (err && err.message ? err.message : "Sync failed"), true);
+        showToast("Sync failed: " + (err && err.message ? err.message : "Error"), "error");
+      } finally {
+        btnSyncNow.disabled = false;
+        btnSyncNow.textContent = orig;
       }
     });
   }
@@ -276,9 +414,10 @@ function setupSettingsEventListeners() {
     btnDisconnectCloud.addEventListener("click", () => {
       if (confirm("Disable multi-device cloud sync? Your local bilties will remain safe on this device.")) {
         if (typeof BKT_CLOUD !== "undefined") {
-          BKT_CLOUD.saveConfig({ enabled: false, databaseURL: "" });
+          BKT_CLOUD.saveConfig({ enabled: false });
+          BKT_CLOUD.init();
+          setCloudSyncFeedback("⚪ Cloud sync disabled. Running in local storage mode.", false);
           showToast("Cloud sync disabled. Operating in local mode.", "info");
-          setTimeout(() => location.reload(), 800);
         }
       }
     });
@@ -389,6 +528,23 @@ function showToast(message, type = "info") {
     toast.style.transition = "all 0.3s ease";
     setTimeout(() => toast.remove(), 300);
   }, 3500);
+}
+
+function toggleCloudProviderPanels(provider) {
+  const cfPanel = document.getElementById("cloud-panel-cloudflare");
+  const fbPanel = document.getElementById("cloud-panel-firebase");
+  const btnSyncNow = document.getElementById("btn-sync-now-cloud");
+  const isCf = provider !== "firebase";
+  if (cfPanel) cfPanel.style.display = isCf ? "block" : "none";
+  if (fbPanel) fbPanel.style.display = isCf ? "none" : "block";
+  if (btnSyncNow) btnSyncNow.style.display = isCf ? "inline-flex" : "none";
+}
+
+function setCloudSyncFeedback(message, isError = false) {
+  const el = document.getElementById("cloud-sync-feedback");
+  if (!el) return;
+  el.textContent = message || "";
+  el.style.color = isError ? "#dc2626" : "#15803d";
 }
 
 function escapeHtml(str) {

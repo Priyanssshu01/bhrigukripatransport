@@ -160,6 +160,9 @@ function markNumberAsUsedManually(number, reason = "Marked used on physical pad"
   });
 
   localStorage.setItem(key, JSON.stringify(skipped));
+  if (typeof BKT_CLOUD !== "undefined" && typeof BKT_CLOUD.pushSkippedNumbers === "function") {
+    BKT_CLOUD.pushSkippedNumbers(docType, skipped);
+  }
   return true;
 }
 
@@ -169,6 +172,9 @@ function removeSkippedNumber(num, docType = "memo") {
   let skipped = docType === "lr" ? getSkippedLrNumbers() : getSkippedNumbers();
   skipped = skipped.filter(s => s.number !== target);
   localStorage.setItem(key, JSON.stringify(skipped));
+  if (typeof BKT_CLOUD !== "undefined" && typeof BKT_CLOUD.pushSkippedNumbers === "function") {
+    BKT_CLOUD.pushSkippedNumbers(docType, skipped);
+  }
   return true;
 }
 
