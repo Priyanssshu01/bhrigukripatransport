@@ -33,7 +33,7 @@ html, body {
   min-height: 186mm;
   max-height: 186mm;
   margin: 14px auto;
-  padding: 2mm 4mm;
+  padding: 1.5mm 4mm 2.5mm 4mm;
   border: 1.5px solid #111;
   border-radius: 2px;
   box-sizing: border-box;
@@ -53,13 +53,14 @@ html, body {
 
 .copy-badge-banner {
   text-align: center;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 2px;
   text-transform: uppercase;
   border-bottom: 0.75px solid #111;
-  padding: 1px 0;
-  margin-bottom: 1.5px;
+  padding: 0.5px 0;
+  margin-bottom: 0.5px;
+  line-height: 1.15;
   background-color: rgba(0, 0, 0, 0.03);
 }
 
@@ -81,8 +82,8 @@ html, body {
 .memo-top-row {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1.5px;
+  align-items: center;
+  margin-bottom: 0.5px;
 }
 
 .challan-box {
@@ -92,20 +93,20 @@ html, body {
 }
 
 .challan-label {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 900;
   letter-spacing: 0.4px;
 }
 
 .challan-value {
-  font-size: 20px;
+  font-size: 23px;
   font-weight: 900;
   border-bottom: 2px solid #000;
   padding: 0 5px;
   min-width: 40px;
   text-align: center;
   display: inline-block;
-  line-height: 1.1;
+  line-height: 1.08;
 }
 
 .memo-title-block {
@@ -118,13 +119,13 @@ html, body {
   border: 1.25px solid #000;
   padding: 1.5px 12px;
   font-weight: 900;
-  font-size: 13.5px;
+  font-size: 16px;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 
 .jurisdiction-sub {
-  font-size: 10px;
+  font-size: 11.5px;
   font-style: italic;
   font-weight: bold;
   margin-top: 1px;
@@ -157,9 +158,9 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 900;
-  line-height: 1.2;
+  line-height: 1.12;
   letter-spacing: 0.3px;
 }
 
@@ -168,11 +169,11 @@ html, body {
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
-  font-size: 8.2pt;
+  font-size: 9pt;
   font-weight: 700;
   color: #111;
-  line-height: 1.15;
-  margin-top: 1px;
+  line-height: 1.1;
+  margin-top: 0.5px;
   white-space: nowrap;
 }
 
@@ -186,12 +187,12 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 1px;
-  margin-bottom: 1mm;
+  margin-top: 0;
+  margin-bottom: 0.5px;
 }
 
 .logo-area {
-  width: 24mm;
+  width: 17.5mm;
   height: auto;
   display: flex;
   justify-content: center;
@@ -201,10 +202,10 @@ html, body {
 }
 
 .sage-logo-img {
-  width: 24mm;
+  width: 17.5mm;
   height: auto;
-  max-width: 24mm;
-  max-height: 24mm;
+  max-width: 17.5mm;
+  max-height: 17.5mm;
   display: block;
   object-fit: contain;
   border: 0.5px solid #222;
@@ -218,41 +219,43 @@ html, body {
 }
 
 .company-name {
-  font-size: 23pt;
+  font-size: 24.5pt;
   font-weight: 900;
   margin: 0;
   letter-spacing: 0.3px;
   font-family: 'Times New Roman', Georgia, 'Liberation Serif', serif;
   text-transform: none;
-  line-height: 1.05;
+  line-height: 1.0;
   color: #000;
 }
 
 .company-subtext {
-  font-size: 10.5px;
-  line-height: 1.2;
-  margin-top: 0.5px;
+  font-size: 12px;
+  line-height: 1.12;
+  margin-top: 0;
 }
 
 .company-agency-tag {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 900;
   letter-spacing: 0.4px;
-  margin-top: 0.5px;
+  line-height: 1.12;
+  margin-top: 0;
 }
 
 .company-service-tag {
-  font-size: 9.8px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.8px;
+  line-height: 1.12;
 }
 
 .header-bank-box {
-  width: 222px;
-  max-width: 228px;
+  width: 240px;
+  max-width: 246px;
   border: 1.5px solid #111;
   border-radius: 3px;
-  padding: 2px 5px;
+  padding: 1.5px 5px;
   box-sizing: border-box;
   flex-shrink: 0;
   margin-left: 8px;
@@ -261,16 +264,16 @@ html, body {
 }
 
 .header-bank-title {
-  font-size: 8.8pt;
+  font-size: 9.5pt;
   font-weight: 900;
   letter-spacing: 0.8px;
   text-transform: uppercase;
   text-align: center;
   border-bottom: 0.75px solid #111;
   padding-bottom: 0.5px;
-  margin-bottom: 1px;
+  margin-bottom: 0.5px;
   color: #000;
-  line-height: 1.1;
+  line-height: 1.08;
 }
 
 .header-bank-body {
@@ -283,31 +286,31 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 8.8pt;
+  font-size: 9.5pt;
   font-weight: bold;
-  line-height: 1.2;
+  line-height: 1.12;
   color: #000;
 }
 
 .h-bank-lbl {
   font-weight: 800;
   color: #111;
-  font-size: 8.8pt;
+  font-size: 9.5pt;
 }
 
 .h-bank-val {
   font-weight: 900;
   color: #000;
   letter-spacing: 0.2px;
-  font-size: 8.8pt;
+  font-size: 9.5pt;
 }
 
 .route-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 0.8mm 0;
-  font-size: 12px;
+  margin: 0.3mm 0;
+  font-size: 13.5px;
   font-weight: bold;
 }
 
@@ -320,7 +323,7 @@ html, body {
 }
 
 .route-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -328,22 +331,22 @@ html, body {
 .route-box {
   flex: 1;
   border: 1.25px solid #111;
-  min-height: 23px;
+  min-height: 21px;
   height: auto;
   display: flex;
   align-items: center;
-  padding: 1.5px 6px;
-  font-size: 15.5px;
+  padding: 1px 6px;
+  font-size: 17.5px;
   font-weight: 900;
   letter-spacing: 0.5px;
-  line-height: 1.15;
+  line-height: 1.1;
   color: #000;
   text-transform: uppercase;
   background-color: rgba(255, 255, 255, 0.75);
 }
 
 .memo-gstin-center {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.4px;
   text-align: center;
@@ -353,31 +356,31 @@ html, body {
 }
 
 .party-details-section {
-  margin: 0.8mm 0;
-  font-size: 12px;
-  line-height: 1.3;
+  margin: 0.3mm 0;
+  font-size: 13.5px;
+  line-height: 1.15;
 }
 
 .dotted-line-row {
   display: flex;
   align-items: flex-end;
-  margin-bottom: 1.5px;
+  margin-bottom: 0.5px;
 }
 
 .field-label {
   font-weight: bold;
   white-space: nowrap;
   margin-right: 5px;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 
 .field-dots {
   flex: 1;
   border-bottom: 1.5px dotted #000;
-  padding-bottom: 0.5px;
+  padding-bottom: 0;
   padding-left: 5px;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13.5px;
   min-height: 15px;
   line-height: 15px;
   color: #000;
@@ -388,16 +391,17 @@ html, body {
   width: 100%;
   border-collapse: collapse;
   border: 1.5px solid #111;
-  margin: 0.8mm 0 1mm 0;
-  font-size: 11.5px;
+  margin: 0.3mm 0;
+  font-size: 13.5px;
   background-color: transparent;
 }
 
 .bilty-table th {
   border: 0.75px solid #111;
-  padding: 1.5px 4px;
+  padding: 1px 4px;
   font-weight: 900;
-  font-size: 11px;
+  font-size: 12.5px;
+  line-height: 1.1;
   text-align: center;
   background-color: rgba(0, 0, 0, 0.04);
   letter-spacing: 0.5px;
@@ -405,7 +409,8 @@ html, body {
 
 .bilty-table td {
   border: 0.75px solid #111;
-  padding: 1.5px 5px;
+  padding: 1px 5px;
+  line-height: 1.15;
   vertical-align: middle;
 }
 
@@ -413,29 +418,29 @@ html, body {
   width: 34px;
   text-align: center;
   font-weight: bold;
-  font-size: 11.5px;
+  font-size: 13.5px;
 }
 
 .col-desc-lbl {
-  width: 255px;
+  width: 210px;
   font-weight: bold;
   white-space: nowrap;
   border-right: none !important;
-  font-size: 11.5px;
+  font-size: 13.5px;
 }
 
 .col-desc-val {
   font-weight: 600;
   border-left: none !important;
-  font-size: 11.5px;
+  font-size: 13.5px;
 }
 
 .bilty-table td.party-gstin-cell,
 .party-gstin-cell {
-  font-size: 15.5px;
+  font-size: 17.5px;
   font-weight: 900;
   letter-spacing: 0.75px;
-  line-height: 1.15;
+  line-height: 1.12;
   color: #000;
   text-transform: uppercase;
 }
@@ -452,7 +457,8 @@ html, body {
 }
 
 .col-freight {
-  width: 170px;
+  width: 235px;
+  height: 100%;
   padding: 0 !important;
   vertical-align: top !important;
 }
@@ -461,36 +467,38 @@ html, body {
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: 95px;
+  min-height: 0;
   justify-content: space-between;
 }
 
 .freight-amount-box {
-  padding: 5px 4px;
+  padding: 2px 4px;
   text-align: center;
 }
 
 .freight-val {
-  font-size: 18.5px;
+  font-size: 21px;
   font-weight: 900;
+  line-height: 1.08;
   display: block;
   color: #000 !important;
 }
 
 .freight-words {
-  font-size: 9.2pt;
+  font-size: 10.2pt;
   font-style: italic;
   font-weight: 700;
   color: #000 !important;
   margin-top: 1px;
   display: block;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 
 .actual-weight-box {
   border-top: 0.75px solid #111;
-  padding: 2px 5px;
-  font-size: 11px;
+  padding: 1.5px 5px;
+  font-size: 13px;
+  white-space: nowrap;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -503,7 +511,7 @@ html, body {
 
 .actual-weight-val {
   font-weight: 900;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: #000;
 }
 
@@ -521,7 +529,7 @@ html, body {
   -webkit-writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-weight: 900;
-  font-size: 12.5px;
+  font-size: 14px;
   letter-spacing: 1px;
   text-align: center;
   margin: 0 auto;
@@ -532,9 +540,9 @@ html, body {
 }
 
 .memo-note-section {
-  font-size: 9pt;
-  line-height: 1.22;
-  margin: 0.5mm 0;
+  font-size: 10pt;
+  line-height: 1.12;
+  margin: 0.25mm 0;
   display: flex;
   align-items: flex-start;
   gap: 4px;
@@ -553,17 +561,17 @@ html, body {
 }
 
 .note-list li {
-  margin-bottom: 0.5px;
+  margin-bottom: 0;
 }
 
 .signatures-row {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  height: 14mm;
-  min-height: 14mm;
-  margin: 0.8mm 0 0.5mm 0;
-  font-size: 11.5px;
+  height: 9.5mm;
+  min-height: 9.5mm;
+  margin: 0.25mm 0 0.2mm 0;
+  font-size: 13px;
   font-weight: bold;
 }
 
@@ -574,7 +582,7 @@ html, body {
 
 .sign-title {
   border-top: 1px dotted #000;
-  padding-top: 2px;
+  padding-top: 1px;
   display: inline-block;
   min-width: 125px;
   text-align: center;
@@ -588,10 +596,10 @@ html, body {
 }
 
 .manager-sign-img {
-  height: 9.5mm;
-  max-height: 9.5mm;
+  height: 6.8mm;
+  max-height: 6.8mm;
   width: auto;
-  max-width: 125px;
+  max-width: 115px;
   object-fit: contain;
   display: block;
   margin-bottom: -1px;
@@ -601,10 +609,10 @@ html, body {
 .hindi-payment-note {
   text-align: center;
   color: #dc2626 !important;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 900;
-  line-height: 1.2;
-  margin: 0.5mm auto 1mm auto;
+  line-height: 1.15;
+  margin: 0.2mm auto 0.3mm auto;
   letter-spacing: 0.2px;
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
@@ -614,26 +622,26 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-top: 0.5mm;
-  margin-bottom: 1mm !important;
-  font-size: 10.5px;
+  margin-top: 0.2mm;
+  margin-bottom: 0.5mm !important;
+  font-size: 12px;
 }
 
 .vehicle-left-col {
-  width: 39%;
+  width: 42%;
 }
 
 .truck-center-col {
-  width: 21%;
+  width: 18%;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 36px;
+  min-height: 28px;
 }
 
 .truck-img {
-  max-width: 92px;
-  max-height: 36px;
+  max-width: 80px;
+  max-height: 30px;
   object-fit: contain;
 }
 
@@ -643,44 +651,40 @@ html, body {
 
 .mini-detail-row {
   display: flex;
-  align-items: flex-end;
-  margin-bottom: 1.5px;
+  align-items: baseline;
+  margin-bottom: 0.5px;
 }
 
 .mini-detail-label {
   font-weight: bold;
   white-space: nowrap;
-  width: 86px;
-  font-size: 10.5px;
+  width: 96px;
+  font-size: 12.5px;
 }
 
 .mini-detail-val {
   flex: 1;
   border-bottom: 1.5px dotted #000;
-  padding-bottom: 0.5px;
+  padding-bottom: 0;
   padding-left: 3px;
   font-weight: 700;
-  font-size: 10.5px;
+  font-size: 12.5px;
   min-height: 14px;
-  line-height: 14px;
+  line-height: 1.12;
   display: inline-block;
   color: #000;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .mini-detail-val.truck-no-val {
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 900;
-  letter-spacing: 0.9px;
-  line-height: 19px;
-  min-height: 20px;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  min-height: 18px;
   text-transform: uppercase;
   color: #000 !important;
-  background-color: #fef08a !important;
-  border: 1.25px solid #111;
-  border-radius: 2px;
-  padding: 1px 6px;
-  -webkit-print-color-adjust: exact !important;
-  print-color-adjust: exact !important;
 }
 
 /* ==========================================================================
@@ -966,17 +970,13 @@ html, body {
 }
 
 .lr-transit-cell .lr-vehicle-val {
-  font-size: 13pt;
+  font-size: 15.5pt;
   font-weight: 900;
   letter-spacing: 0.75px;
-  background-color: #fef08a !important;
-  border: 1.25px solid #111;
-  border-radius: 2px;
-  padding: 1px 6px;
+  line-height: 1.1;
+  color: #000 !important;
   display: inline-block;
   margin-top: 1px;
-  -webkit-print-color-adjust: exact !important;
-  print-color-adjust: exact !important;
 }
 
 .lr-transit-cell .lr-route-arrow {
@@ -1142,11 +1142,12 @@ html, body {
 
 /* Signatures Row */
 .lr-signatures-row {
-  min-height: 13.5mm;
+  min-height: 11.5mm;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding: 1px 12px 1px 12px;
+  padding: 2px 12px 1px 12px;
+  margin-top: 2px;
   margin-bottom: 0.5px;
   font-size: 9.2pt;
   font-weight: 700;
@@ -1167,22 +1168,22 @@ html, body {
 .lr-sig-line {
   width: 100%;
   border-bottom: 1px dotted #000;
-  height: 18px;
+  height: 16px;
   margin-bottom: 2px;
 }
 
 .lr-sig-line-signed {
-  height: 26px;
+  height: 21px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
 
 .lr-manager-sign-img {
-  height: 25px;
-  max-height: 25px;
+  height: 20px;
+  max-height: 20px;
   width: auto;
-  max-width: 120px;
+  max-width: 115px;
   object-fit: contain;
   display: block;
   margin-bottom: -1px;
@@ -1283,7 +1284,7 @@ html, body {
 
     /* Center horizontally and place comfortably inside 297mm x 210mm sheet */
     margin: 8mm auto 0 auto !important;
-    padding: 2mm 4mm !important;
+    padding: 1.5mm 4mm 2.5mm 4mm !important;
     border: 1.5px solid #111 !important;
     border-radius: 2px !important;
     box-shadow: none !important;
