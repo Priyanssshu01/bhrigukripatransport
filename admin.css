@@ -979,21 +979,21 @@ body {
     }
 
     .bilty-company-info h2 {
-        font-size: 18pt;
+        font-size: 17pt;
         font-weight: 900;
         margin-bottom: 2px;
         color: #000000;
     }
 
     .bilty-tagline {
-        font-size: 9.5pt;
+        font-size: 8.8pt;
         font-weight: bold;
         letter-spacing: 0.5px;
         margin-bottom: 4px;
     }
 
     .bilty-address, .bilty-contact {
-        font-size: 9pt;
+        font-size: 8.3pt;
         line-height: 1.3;
         margin-bottom: 2px;
     }
@@ -1006,7 +1006,7 @@ body {
     }
 
     .bilty-title-badge {
-        font-size: 12.5pt;
+        font-size: 11.5pt;
         font-weight: 900;
         text-align: center;
         border: 1.5px solid #000000;
@@ -1016,12 +1016,12 @@ body {
     }
 
     .bilty-meta-row {
-        font-size: 10pt;
+        font-size: 9.2pt;
         line-height: 1.4;
     }
 
     .highlight-code {
-        font-size: 11.5pt;
+        font-size: 10.8pt;
         font-weight: 900;
     }
 
@@ -1032,7 +1032,7 @@ body {
         background-color: #f0f0f0;
         border: 1.5px solid #000000;
         padding: 6px 10px;
-        font-size: 10.5pt;
+        font-size: 9.8pt;
         margin-bottom: 8px;
     }
 
@@ -1042,7 +1042,7 @@ body {
 
     .bilty-route-bar .val-bold,
     .party-gstin-val {
-        font-size: 12.5pt;
+        font-size: 11.5pt;
         font-weight: 900;
         letter-spacing: 0.5px;
         color: #000000;
@@ -1050,7 +1050,7 @@ body {
     }
 
     .bilty-route-bar #printTruckNo {
-        font-size: 15.5pt;
+        font-size: 14pt;
         font-weight: 900;
         letter-spacing: 0.75px;
         color: #000000;
@@ -1065,7 +1065,7 @@ body {
     .bilty-party-cell {
         flex: 1;
         padding: 6px 8px;
-        font-size: 10pt;
+        font-size: 9.2pt;
     }
 
     .bilty-party-cell:first-child {
@@ -1073,14 +1073,14 @@ body {
     }
 
     .party-tag {
-        font-size: 9.2pt;
+        font-size: 8.5pt;
         font-weight: bold;
         text-decoration: underline;
         margin-bottom: 4px;
     }
 
     .party-title {
-        font-size: 11.5pt;
+        font-size: 10.8pt;
         font-weight: 900;
         margin-bottom: 4px;
     }
@@ -1090,7 +1090,7 @@ body {
         border-collapse: collapse;
         border: 1.5px solid #000000;
         margin-bottom: 8px;
-        font-size: 10pt;
+        font-size: 9.2pt;
     }
 
     .bilty-goods-table th, .bilty-goods-table td {
@@ -1114,11 +1114,11 @@ body {
         flex: 1.3;
         padding: 8px;
         border-right: 1.5px solid #000000;
-        font-size: 9pt;
+        font-size: 8.3pt;
     }
 
     .bilty-terms-col h4 {
-        font-size: 9.5pt;
+        font-size: 8.8pt;
         margin-bottom: 4px;
     }
 
@@ -1134,7 +1134,7 @@ body {
         flex-direction: column;
         justify-content: center;
         gap: 6px;
-        font-size: 10.5pt;
+        font-size: 9.8pt;
         background-color: #fafafa;
     }
 
@@ -1146,7 +1146,7 @@ body {
     .balance-row {
         border-top: 1.5px solid #000000;
         padding-top: 4px;
-        font-size: 12pt;
+        font-size: 11pt;
         font-weight: bold;
     }
 
@@ -1155,14 +1155,14 @@ body {
         justify-content: space-between;
         margin-top: 24px;
         text-align: center;
-        font-size: 9.5pt;
+        font-size: 8.8pt;
         font-weight: bold;
     }
 
     .hindi-payment-note {
         text-align: center;
         color: #dc2626 !important;
-        font-size: 10.5pt;
+        font-size: 9.8pt;
         font-weight: 900;
         margin-top: 6px;
         -webkit-print-color-adjust: exact !important;
