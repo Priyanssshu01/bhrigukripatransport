@@ -1050,13 +1050,10 @@ body {
     }
 
     .bilty-route-bar #printTruckNo {
-        font-size: 13.5pt;
-        background-color: #fef08a !important;
-        border: 1.25px solid #000000;
-        border-radius: 2px;
-        padding: 1px 6px;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        font-size: 15.5pt;
+        font-weight: 900;
+        letter-spacing: 0.75px;
+        color: #000000;
     }
 
     .bilty-parties-grid {
