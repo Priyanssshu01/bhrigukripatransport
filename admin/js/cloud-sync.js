@@ -10,10 +10,12 @@ const CLOUD_META_KEY = "bkt_cloud_sync_meta";
 const CLOUD_TOMBSTONE_KEY = "bkt_cloud_deleted_ids";
 const CLOUD_PENDING_KEY = "bkt_cloud_pending_ops";
 const CLOUD_SKIPPED_TS_KEY = "bkt_cloud_skipped_meta_ts";
-const CLOUD_POLL_INTERVAL_MS = 4000;
+const DEFAULT_CF_WORKER_URL = "https://bkt-sync.bhrigukripatransport-india.workers.dev";
+const CLOUD_POLL_INTERVAL_MS = 5000;
 const CLOUD_FETCH_TIMEOUT_MS = 10000;
 
 const BKT_CLOUD = {
+  DEFAULT_WORKER_URL: DEFAULT_CF_WORKER_URL,
   db: null,
   isInitialized: false,
   isListening: false,
@@ -29,7 +31,18 @@ const BKT_CLOUD = {
   getConfig() {
     try {
       const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
-      if (!raw) return null;
+      if (!raw) {
+        if (typeof BKT_AUTH !== "undefined" && BKT_AUTH.isAuthenticated()) {
+          return {
+            enabled: true,
+            provider: "cloudflare",
+            workerURL: DEFAULT_CF_WORKER_URL,
+            syncKey: BKT_AUTH.PIN || "0142",
+            isDefaultAutoConfig: true
+          };
+        }
+        return null;
+      }
       const cfg = JSON.parse(raw);
       if (!cfg || typeof cfg !== "object") return null;
       if (!cfg.provider) {
@@ -956,3 +969,11 @@ const BKT_CLOUD = {
 document.addEventListener("DOMContentLoaded", () => {
   BKT_CLOUD.init();
 });
+
+if (typeof window !== "undefined") {
+  window.addEventListener("bkt:authenticated", () => {
+    if (!BKT_CLOUD.isInitialized) {
+      BKT_CLOUD.init();
+    }
+  });
+}

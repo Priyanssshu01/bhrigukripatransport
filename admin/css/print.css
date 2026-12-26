@@ -33,7 +33,7 @@ html, body {
   min-height: 186mm;
   max-height: 186mm;
   margin: 14px auto;
-  padding: 2.5mm 4mm;
+  padding: 2mm 4mm;
   border: 1.5px solid #111;
   border-radius: 2px;
   box-sizing: border-box;
@@ -42,7 +42,7 @@ html, body {
   justify-content: space-between;
   overflow: hidden;
   position: relative;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Arial, Helvetica, 'Nirmala UI', 'Noto Sans Devanagari', 'Mangal', sans-serif;
   color: #000;
   background-color: #ffffff;
 }
@@ -53,7 +53,7 @@ html, body {
 
 .copy-badge-banner {
   text-align: center;
-  font-size: 9.5px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -92,13 +92,13 @@ html, body {
 }
 
 .challan-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.4px;
 }
 
 .challan-value {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
   border-bottom: 2px solid #000;
   padding: 0 5px;
@@ -118,13 +118,13 @@ html, body {
   border: 1.25px solid #000;
   padding: 1.5px 12px;
   font-weight: 900;
-  font-size: 11.5px;
+  font-size: 13.5px;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 
 .jurisdiction-sub {
-  font-size: 8.5px;
+  font-size: 10px;
   font-style: italic;
   font-weight: bold;
   margin-top: 1px;
@@ -136,7 +136,7 @@ html, body {
   align-items: flex-end;
   text-align: right;
   flex-shrink: 0;
-  max-width: 235px;
+  max-width: 245px;
 }
 
 .memo-phones {
@@ -157,7 +157,7 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 900;
   line-height: 1.2;
   letter-spacing: 0.3px;
@@ -168,7 +168,7 @@ html, body {
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
-  font-size: 7pt;
+  font-size: 8.2pt;
   font-weight: 700;
   color: #111;
   line-height: 1.15;
@@ -204,7 +204,7 @@ html, body {
   width: 24mm;
   height: auto;
   max-width: 24mm;
-  max-height: 28mm;
+  max-height: 24mm;
   display: block;
   object-fit: contain;
   border: 0.5px solid #222;
@@ -218,7 +218,7 @@ html, body {
 }
 
 .company-name {
-  font-size: 21pt;
+  font-size: 23pt;
   font-weight: 900;
   margin: 0;
   letter-spacing: 0.3px;
@@ -229,27 +229,27 @@ html, body {
 }
 
 .company-subtext {
-  font-size: 8.5px;
+  font-size: 10.5px;
   line-height: 1.2;
   margin-top: 0.5px;
 }
 
 .company-agency-tag {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.4px;
   margin-top: 0.5px;
 }
 
 .company-service-tag {
-  font-size: 8px;
+  font-size: 9.8px;
   font-weight: 800;
   letter-spacing: 0.8px;
 }
 
 .header-bank-box {
-  width: 205px;
-  max-width: 210px;
+  width: 222px;
+  max-width: 228px;
   border: 1.5px solid #111;
   border-radius: 3px;
   padding: 2px 5px;
@@ -261,7 +261,7 @@ html, body {
 }
 
 .header-bank-title {
-  font-size: 7.5pt;
+  font-size: 8.8pt;
   font-weight: 900;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -283,7 +283,7 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 7.5pt;
+  font-size: 8.8pt;
   font-weight: bold;
   line-height: 1.2;
   color: #000;
@@ -292,22 +292,22 @@ html, body {
 .h-bank-lbl {
   font-weight: 800;
   color: #111;
-  font-size: 7.5pt;
+  font-size: 8.8pt;
 }
 
 .h-bank-val {
   font-weight: 900;
   color: #000;
   letter-spacing: 0.2px;
-  font-size: 7.5pt;
+  font-size: 8.8pt;
 }
 
 .route-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 1mm 0;
-  font-size: 10px;
+  margin: 0.8mm 0;
+  font-size: 12px;
   font-weight: bold;
 }
 
@@ -316,55 +316,59 @@ html, body {
   align-items: center;
   gap: 5px;
   flex: 1;
-  max-width: 38%;
+  max-width: 40%;
 }
 
 .route-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 900;
   white-space: nowrap;
 }
 
 .route-box {
   flex: 1;
-  border: 0.75px solid #111;
-  height: 18px;
+  border: 1.25px solid #111;
+  min-height: 23px;
+  height: auto;
   display: flex;
   align-items: center;
-  padding: 0 5px;
-  font-size: 10px;
+  padding: 1.5px 6px;
+  font-size: 15.5px;
   font-weight: 900;
+  letter-spacing: 0.5px;
+  line-height: 1.15;
+  color: #000;
   text-transform: uppercase;
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: rgba(255, 255, 255, 0.75);
 }
 
 .memo-gstin-center {
-  font-size: 9.5px;
+  font-size: 11.5px;
   font-weight: 900;
   letter-spacing: 0.4px;
   text-align: center;
   white-space: nowrap;
   flex: 0 0 auto;
-  margin: 0 14px;
+  margin: 0 8px;
 }
 
 .party-details-section {
-  margin: 1mm 0;
-  font-size: 10px;
-  line-height: 1.35;
+  margin: 0.8mm 0;
+  font-size: 12px;
+  line-height: 1.3;
 }
 
 .dotted-line-row {
   display: flex;
   align-items: flex-end;
-  margin-bottom: 1.2px;
+  margin-bottom: 1.5px;
 }
 
 .field-label {
   font-weight: bold;
   white-space: nowrap;
   margin-right: 5px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .field-dots {
@@ -373,9 +377,9 @@ html, body {
   padding-bottom: 0.5px;
   padding-left: 5px;
   font-weight: 600;
-  font-size: 10px;
-  min-height: 13px;
-  line-height: 13px;
+  font-size: 12px;
+  min-height: 15px;
+  line-height: 15px;
   color: #000;
   display: inline-block;
 }
@@ -384,8 +388,8 @@ html, body {
   width: 100%;
   border-collapse: collapse;
   border: 1.5px solid #111;
-  margin: 1mm 0 1.5mm 0;
-  font-size: 9.5px;
+  margin: 0.8mm 0 1mm 0;
+  font-size: 11.5px;
   background-color: transparent;
 }
 
@@ -393,7 +397,7 @@ html, body {
   border: 0.75px solid #111;
   padding: 1.5px 4px;
   font-weight: 900;
-  font-size: 9px;
+  font-size: 11px;
   text-align: center;
   background-color: rgba(0, 0, 0, 0.04);
   letter-spacing: 0.5px;
@@ -401,33 +405,39 @@ html, body {
 
 .bilty-table td {
   border: 0.75px solid #111;
-  padding: 1.6px 5px;
+  padding: 1.5px 5px;
   vertical-align: middle;
 }
 
 .col-sl {
-  width: 32px;
+  width: 34px;
   text-align: center;
   font-weight: bold;
-  font-size: 9.5px;
+  font-size: 11.5px;
 }
 
 .col-desc-lbl {
-  width: 250px;
+  width: 255px;
   font-weight: bold;
   white-space: nowrap;
   border-right: none !important;
-  font-size: 9.5px;
+  font-size: 11.5px;
 }
 
 .col-desc-val {
   font-weight: 600;
   border-left: none !important;
-  font-size: 9.5px;
+  font-size: 11.5px;
 }
 
+.bilty-table td.party-gstin-cell,
 .party-gstin-cell {
-  font-weight: bold;
+  font-size: 15.5px;
+  font-weight: 900;
+  letter-spacing: 0.75px;
+  line-height: 1.15;
+  color: #000;
+  text-transform: uppercase;
 }
 
 .octroi-cell {
@@ -461,14 +471,14 @@ html, body {
 }
 
 .freight-val {
-  font-size: 16px;
+  font-size: 18.5px;
   font-weight: 900;
   display: block;
   color: #000 !important;
 }
 
 .freight-words {
-  font-size: 8pt;
+  font-size: 9.2pt;
   font-style: italic;
   font-weight: 700;
   color: #000 !important;
@@ -480,7 +490,7 @@ html, body {
 .actual-weight-box {
   border-top: 0.75px solid #111;
   padding: 2px 5px;
-  font-size: 9px;
+  font-size: 11px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -493,7 +503,7 @@ html, body {
 
 .actual-weight-val {
   font-weight: 900;
-  font-size: 9.5px;
+  font-size: 11.5px;
   color: #000;
 }
 
@@ -511,7 +521,7 @@ html, body {
   -webkit-writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-weight: 900;
-  font-size: 10.5px;
+  font-size: 12.5px;
   letter-spacing: 1px;
   text-align: center;
   margin: 0 auto;
@@ -522,9 +532,9 @@ html, body {
 }
 
 .memo-note-section {
-  font-size: 7.5pt;
-  line-height: 1.25;
-  margin: 1mm 0 1mm 0;
+  font-size: 9pt;
+  line-height: 1.22;
+  margin: 0.5mm 0;
   display: flex;
   align-items: flex-start;
   gap: 4px;
@@ -550,10 +560,10 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  height: 16mm;
-  min-height: 16mm;
-  margin: 1.5mm 0 1mm 0;
-  font-size: 9.5px;
+  height: 14mm;
+  min-height: 14mm;
+  margin: 0.8mm 0 0.5mm 0;
+  font-size: 11.5px;
   font-weight: bold;
 }
 
@@ -578,8 +588,8 @@ html, body {
 }
 
 .manager-sign-img {
-  height: 10.5mm;
-  max-height: 10.5mm;
+  height: 9.5mm;
+  max-height: 9.5mm;
   width: auto;
   max-width: 125px;
   object-fit: contain;
@@ -588,30 +598,42 @@ html, body {
   pointer-events: none;
 }
 
+.hindi-payment-note {
+  text-align: center;
+  color: #dc2626 !important;
+  font-size: 11.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  margin: 0.5mm auto 1mm auto;
+  letter-spacing: 0.2px;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
 .footer-details-grid {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-top: 1mm;
-  margin-bottom: 2mm !important;
-  font-size: 8.5px;
+  margin-top: 0.5mm;
+  margin-bottom: 1mm !important;
+  font-size: 10.5px;
 }
 
 .vehicle-left-col {
-  width: 38%;
+  width: 39%;
 }
 
 .truck-center-col {
-  width: 22%;
+  width: 21%;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 38px;
+  min-height: 36px;
 }
 
 .truck-img {
-  max-width: 95px;
-  max-height: 38px;
+  max-width: 92px;
+  max-height: 36px;
   object-fit: contain;
 }
 
@@ -628,7 +650,8 @@ html, body {
 .mini-detail-label {
   font-weight: bold;
   white-space: nowrap;
-  width: 78px;
+  width: 86px;
+  font-size: 10.5px;
 }
 
 .mini-detail-val {
@@ -637,10 +660,27 @@ html, body {
   padding-bottom: 0.5px;
   padding-left: 3px;
   font-weight: 700;
-  min-height: 13px;
-  line-height: 13px;
+  font-size: 10.5px;
+  min-height: 14px;
+  line-height: 14px;
   display: inline-block;
   color: #000;
+}
+
+.mini-detail-val.truck-no-val {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.9px;
+  line-height: 19px;
+  min-height: 20px;
+  text-transform: uppercase;
+  color: #000 !important;
+  background-color: #fef08a !important;
+  border: 1.25px solid #111;
+  border-radius: 2px;
+  padding: 1px 6px;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
 }
 
 /* ==========================================================================
@@ -654,12 +694,12 @@ html, body {
 
 .lr-page .copy-badge-banner {
   padding: 1px 0 !important;
-  margin-bottom: 1.5px !important;
-  font-size: 10px !important;
+  margin-bottom: 1px !important;
+  font-size: 11.5px !important;
 }
 
 .lr-page .memo-top-row {
-  margin-bottom: 1.5px !important;
+  margin-bottom: 1px !important;
   align-items: center !important;
 }
 
@@ -668,32 +708,32 @@ html, body {
 }
 
 .lr-page .challan-label {
-  font-size: 8.5pt !important;
+  font-size: 10.5pt !important;
 }
 
 .lr-page .challan-value {
-  font-size: 15pt !important;
+  font-size: 17.5pt !important;
 }
 
 .lr-page .memo-title-border {
-  font-size: 11.5pt !important;
+  font-size: 13.5pt !important;
   padding: 2px 14px !important;
 }
 
 .lr-page .memo-top-right-block {
-  font-size: 7.5pt !important;
+  font-size: 9pt !important;
 }
 
 .lr-page .phone-numbers-col {
-  font-size: 7.5pt !important;
+  font-size: 9pt !important;
 }
 
 .lr-page .header-extra-line {
-  font-size: 7pt !important;
+  font-size: 8.2pt !important;
 }
 
 .lr-page .memo-company-row {
-  margin-bottom: 2px !important;
+  margin-bottom: 1.5px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -711,52 +751,52 @@ html, body {
 
 .lr-page .sage-logo-img {
   width: auto !important;
-  max-width: 22mm !important;
-  max-height: 22mm !important;
+  max-width: 21mm !important;
+  max-height: 21mm !important;
 }
 
 .lr-page .company-name {
-  font-size: 19pt !important;
+  font-size: 21pt !important;
   margin-bottom: 1px !important;
   line-height: 1.05 !important;
 }
 
 .lr-page .company-subtext {
-  font-size: 7pt !important;
+  font-size: 8.4pt !important;
   line-height: 1.18 !important;
 }
 
 .lr-page .company-agency-tag {
-  font-size: 7.5pt !important;
+  font-size: 9pt !important;
   margin-top: 1px !important;
 }
 
 .lr-page .company-service-tag {
-  font-size: 7.5pt !important;
+  font-size: 9pt !important;
   margin-top: 1px !important;
 }
 
-/* LR Header Bank Details Box: 4 rows, bold, >= 7.5pt */
+/* LR Header Bank Details Box: 4 rows, bold */
 .lr-page .header-bank-box {
-  width: 238px !important;
-  max-width: 245px !important;
+  width: 262px !important;
+  max-width: 270px !important;
   padding: 2.5px 6px !important;
 }
 
 .lr-page .header-bank-title {
-  font-size: 8pt !important;
+  font-size: 9pt !important;
   padding-bottom: 1px !important;
   margin-bottom: 2px !important;
 }
 
 .lr-page .header-bank-line {
-  font-size: 7.8pt !important;
-  line-height: 1.25 !important;
+  font-size: 9pt !important;
+  line-height: 1.22 !important;
 }
 
 .lr-page .h-bank-lbl,
 .lr-page .h-bank-val {
-  font-size: 7.8pt !important;
+  font-size: 9pt !important;
   font-weight: 900 !important;
 }
 
@@ -768,7 +808,7 @@ html, body {
   border: 1px dashed #4b5563;
   color: #374151;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 7pt;
+  font-size: 8pt;
   font-weight: 700;
   padding: 1.5px 6px;
   border-radius: 2px;
@@ -785,9 +825,9 @@ html, body {
   align-items: center;
   border: 0.75px solid #111;
   background-color: rgba(0, 0, 0, 0.03);
-  padding: 2px 6px;
-  font-size: 7pt;
-  margin-bottom: 2px;
+  padding: 1.5px 6px;
+  font-size: 8.3pt;
+  margin-bottom: 1.5px;
 }
 
 .lr-caution-text {
@@ -807,13 +847,13 @@ html, body {
   justify-content: space-between;
   align-items: center;
   border: 0.75px solid #111;
-  padding: 2.5px 10px;
-  margin-bottom: 2px;
+  padding: 2px 10px;
+  margin-bottom: 1.5px;
   background-color: #fff;
 }
 
 .lr-meta-item {
-  font-size: 8.2pt;
+  font-size: 9.5pt;
   font-weight: 700;
   color: #222;
 }
@@ -828,14 +868,14 @@ html, body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 0.75px solid #111;
-  margin-bottom: 2px;
+  margin-bottom: 1.5px;
   background-color: #fff;
 }
 
 .lr-party-cell {
-  padding: 3px 6px;
-  font-size: 8.2pt;
-  line-height: 1.25;
+  padding: 2.5px 6px;
+  font-size: 9.5pt;
+  line-height: 1.22;
 }
 
 .lr-party-cell:first-child {
@@ -843,11 +883,11 @@ html, body {
 }
 
 .lr-party-header {
-  font-size: 7.2pt;
+  font-size: 8.5pt;
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  margin-bottom: 1.5px;
+  margin-bottom: 1px;
   border-bottom: 0.75px dotted #777;
   padding-bottom: 1px;
   color: #333;
@@ -855,39 +895,48 @@ html, body {
 
 .lr-party-name {
   font-weight: 800;
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: #000;
 }
 
 .lr-party-addr {
-  min-height: 18px;
+  min-height: 14px;
   color: #222;
-  font-size: 7.8pt;
+  font-size: 9pt;
 }
 
 .lr-party-gstin {
   margin-top: 1.5px;
-  font-weight: 700;
-  font-size: 7.8pt;
+  font-weight: 800;
+  font-size: 9pt;
   color: #111;
+}
+
+.lr-party-gstin .lr-gstin-val {
+  font-size: 12.5pt;
+  font-weight: 900;
+  letter-spacing: 0.55px;
+  color: #000;
+  text-transform: uppercase;
 }
 
 /* Route & Transit Details Row */
 .lr-transit-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1.2fr 1fr;
+  grid-template-columns: 1.35fr 1.1fr 1.08fr 0.98fr;
   border: 0.75px solid #111;
   border-top: none;
-  font-size: 7.8pt;
-  margin-bottom: 2px;
+  font-size: 9pt;
+  margin-bottom: 1.5px;
   background-color: #fff;
 }
 
 .lr-transit-cell {
-  padding: 2.5px 5px;
+  padding: 2px 5px;
   border-right: 0.75px solid #111;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
 }
 
 .lr-transit-cell:last-child {
@@ -895,7 +944,7 @@ html, body {
 }
 
 .lr-transit-cell .label {
-  font-size: 6.5pt;
+  font-size: 7.8pt;
   text-transform: uppercase;
   font-weight: 800;
   color: #444;
@@ -903,8 +952,37 @@ html, body {
 
 .lr-transit-cell .value {
   font-weight: 800;
-  font-size: 8.2pt;
+  font-size: 9.5pt;
   color: #000;
+}
+
+.lr-transit-cell .lr-highlight-val {
+  font-size: 12pt;
+  font-weight: 900;
+  letter-spacing: 0.45px;
+  line-height: 1.15;
+  color: #000;
+  text-transform: uppercase;
+}
+
+.lr-transit-cell .lr-vehicle-val {
+  font-size: 13pt;
+  font-weight: 900;
+  letter-spacing: 0.75px;
+  background-color: #fef08a !important;
+  border: 1.25px solid #111;
+  border-radius: 2px;
+  padding: 1px 6px;
+  display: inline-block;
+  margin-top: 1px;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.lr-transit-cell .lr-route-arrow {
+  font-size: 10pt;
+  font-weight: 900;
+  margin: 0 2px;
 }
 
 /* Goods Table */
@@ -912,15 +990,15 @@ html, body {
   width: 100%;
   border-collapse: collapse;
   border: 0.75px solid #111;
-  margin-bottom: 2px;
-  font-size: 8.2pt;
+  margin-bottom: 1.5px;
+  font-size: 9.5pt;
   background-color: #fff;
 }
 
 .lr-table th {
   border: 0.75px solid #111;
-  padding: 2.5px 5px;
-  font-size: 7.2pt;
+  padding: 2px 5px;
+  font-size: 8.5pt;
   font-weight: 800;
   text-transform: uppercase;
   background-color: rgba(0, 0, 0, 0.04);
@@ -929,12 +1007,12 @@ html, body {
 
 .lr-table td {
   border: 0.75px solid #111;
-  padding: 3px 6px;
+  padding: 2.5px 6px;
   vertical-align: top;
 }
 
 .lr-goods-row {
-  height: 28px;
+  height: 22px;
 }
 
 /* Financials & Value Row */
@@ -943,12 +1021,12 @@ html, body {
   grid-template-columns: 1.2fr 1.8fr 1.1fr 1.1fr 1.1fr;
   border: 0.75px solid #111;
   border-top: none;
-  margin-bottom: 2px;
+  margin-bottom: 1.5px;
   background-color: #fff;
 }
 
 .lr-financial-cell {
-  padding: 2.5px 5px;
+  padding: 2px 5px;
   border-right: 0.75px solid #111;
   text-align: center;
 }
@@ -958,7 +1036,7 @@ html, body {
 }
 
 .lr-financial-cell .label {
-  font-size: 6.5pt;
+  font-size: 7.8pt;
   text-transform: uppercase;
   font-weight: 800;
   color: #444;
@@ -966,7 +1044,7 @@ html, body {
 
 .lr-financial-cell .val {
   font-weight: 900;
-  font-size: 9pt;
+  font-size: 10.5pt;
   color: #000 !important;
   display: block;
 }
@@ -978,7 +1056,7 @@ html, body {
 }
 
 .lr-freight-words {
-  font-size: 7pt;
+  font-size: 8.2pt;
   font-style: italic;
   font-weight: 600;
   color: #111;
@@ -991,9 +1069,9 @@ html, body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 0.75px solid #111;
-  font-size: 7.5pt;
-  padding: 2.5px 6px;
-  margin-bottom: 2px;
+  font-size: 8.8pt;
+  padding: 2px 6px;
+  margin-bottom: 1.5px;
   gap: 8px;
   background-color: #fff;
 }
@@ -1006,29 +1084,29 @@ html, body {
 .lr-note-col strong {
   font-weight: 800;
   text-transform: uppercase;
-  font-size: 7pt;
+  font-size: 8.2pt;
   color: #333;
 }
 
-/* Terms & Conditions Block: Minimum 7pt */
+/* Terms & Conditions Block */
 .lr-terms-row {
-  font-size: 7.2pt;
-  line-height: 1.3;
+  font-size: 8.2pt;
+  line-height: 1.25;
   color: #222;
   border-bottom: 0.75px dotted #999;
-  padding-bottom: 1.5px;
-  margin-bottom: 2px;
+  padding-bottom: 1px;
+  margin-bottom: 1.5px;
 }
 
-/* Driver & Vehicle Owner Details Block */
+/* Driver & Vehicle Owner Details Block (values if filled, dotted lines if empty) */
 .lr-driver-owner-block {
   border: 0.75px solid #111;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
-  padding: 2px 8px;
-  margin-bottom: 2px;
-  font-size: 7.5pt;
+  padding: 1.5px 8px;
+  margin-bottom: 1.5px;
+  font-size: 8.8pt;
   background-color: #fff;
 }
 
@@ -1045,10 +1123,10 @@ html, body {
 
 .lr-hw-lbl {
   font-weight: 700;
-  width: 100px;
+  width: 112px;
   white-space: nowrap;
   color: #222;
-  font-size: 7.3pt;
+  font-size: 8.6pt;
 }
 
 .lr-hw-val {
@@ -1059,19 +1137,24 @@ html, body {
   line-height: 13px;
   padding-left: 4px;
   color: #000;
-  font-size: 7.8pt;
+  font-size: 9pt;
 }
 
 /* Signatures Row */
 .lr-signatures-row {
-  min-height: 16mm;
+  min-height: 13.5mm;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding: 1.5px 12px 2px 12px;
-  margin-bottom: 1px;
-  font-size: 7.8pt;
+  padding: 1px 12px 1px 12px;
+  margin-bottom: 0.5px;
+  font-size: 9.2pt;
   font-weight: 700;
+}
+
+.lr-page .hindi-payment-note {
+  font-size: 9.5pt;
+  margin: 0 auto 1px auto;
 }
 
 .lr-sig-box {
@@ -1200,7 +1283,7 @@ html, body {
 
     /* Center horizontally and place comfortably inside 297mm x 210mm sheet */
     margin: 8mm auto 0 auto !important;
-    padding: 2.5mm 4mm !important;
+    padding: 2mm 4mm !important;
     border: 1.5px solid #111 !important;
     border-radius: 2px !important;
     box-shadow: none !important;

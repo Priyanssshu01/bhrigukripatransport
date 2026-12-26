@@ -34,9 +34,9 @@ const DEFAULT_CONFIG = {
   truckPath: "assets/truck.png",
   logoPrintMode: "color", // "color" or "bw"
   
-  // Counters configuration: physical pad started at 1-100; First software bilty is 101. LR starts at 1.
+  // Counters configuration: FM and LR share one unified Serial No. starting at 101.
   startingChallanNo: 101,
-  startingLrNo: 1,
+  startingLrNo: 101,
 
   // LR Terms & Conditions (Short generic placeholder)
   lrPrintTerms: "bottom", // "bottom", "back", "off"

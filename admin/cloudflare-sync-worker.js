@@ -1,10 +1,10 @@
 /**
- * Bhrigu Kripa Transport - Real-Time Multi-Device Sync Worker (Cloudflare D1 / KV)
- * Deploy on Cloudflare Workers (Free Plan) + Bind a D1 Database as `BKT_DB` (recommended)
- * or a KV Namespace as `BKT_SYNC`. Optional Secret/Var: `SYNC_KEY` (default: "0142").
+ * Bhrigu Kripa Transport - Real-Time Multi-Device Sync Worker (Cloudflare Free Tier)
+ * Primary Storage: Cloudflare D1 Database binding `BKT_DB`
+ * Fallback Storage: Cloudflare Workers KV binding `BKT_SYNC`
+ * Auth Secret: Worker Secret `SYNC_KEY` (compared via Web Crypto SHA-256 + timingSafeEqual)
  */
 
-const DEFAULT_SYNC_KEY = "0142";
 const KV_SNAPSHOT_KEY = "bkt_sync_snapshot_v1";
 
 const CORS_HEADERS = {
@@ -26,16 +26,25 @@ function jsonResponse(data, status = 200) {
 }
 
 function getExpectedKey(env) {
-  const configured = env && env.SYNC_KEY !== undefined && env.SYNC_KEY !== null
-    ? String(env.SYNC_KEY).trim()
-    : "";
-  return configured || DEFAULT_SYNC_KEY;
+  if (!env || env.SYNC_KEY === undefined || env.SYNC_KEY === null) return "";
+  return String(env.SYNC_KEY).trim();
 }
 
-function isAuthorized(request, env) {
-  const expected = getExpectedKey(env);
-  const provided = (request.headers.get("X-Sync-Key") || "").trim();
-  if (!provided || provided.length !== expected.length) return false;
+async function verifySyncKey(providedRaw, expectedRaw) {
+  const provided = String(providedRaw || "").trim();
+  const expected = String(expectedRaw || "").trim();
+  if (!provided || !expected) return false;
+
+  if (typeof crypto !== "undefined" && crypto.subtle && typeof crypto.subtle.timingSafeEqual === "function") {
+    const encoder = new TextEncoder();
+    const [providedHash, expectedHash] = await Promise.all([
+      crypto.subtle.digest("SHA-256", encoder.encode(provided)),
+      crypto.subtle.digest("SHA-256", encoder.encode(expected))
+    ]);
+    return crypto.subtle.timingSafeEqual(providedHash, expectedHash);
+  }
+
+  if (provided.length !== expected.length) return false;
   let diff = 0;
   for (let i = 0; i < expected.length; i++) {
     diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
@@ -65,6 +74,19 @@ async function ensureD1Schema(db) {
       "CREATE INDEX IF NOT EXISTS idx_bkt_items_server_ts ON bkt_items (server_ts)"
     )
   ]);
+}
+
+async function withD1SchemaRetry(db, fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err || "");
+    if (/no such table/i.test(msg)) {
+      await ensureD1Schema(db);
+      return await fn();
+    }
+    throw err;
+  }
 }
 
 function emptySyncDelta(storageMode, serverTs) {
@@ -117,24 +139,22 @@ function parseRowsToDelta(rows, storageMode, fallbackServerTs) {
 }
 
 async function d1GetDelta(db, since) {
-  await ensureD1Schema(db);
-  const maxRow = await db.prepare("SELECT COALESCE(MAX(server_ts), 0) AS max_ts FROM bkt_items").first();
-  const maxTs = Number(maxRow && maxRow.max_ts) || 0;
+  return withD1SchemaRetry(db, async () => {
+    if (since > 0) {
+      const queryResult = await db
+        .prepare("SELECT kind, item_key, payload, client_ts, server_ts, deleted FROM bkt_items WHERE server_ts > ? ORDER BY server_ts ASC")
+        .bind(since)
+        .all();
+      const rows = (queryResult && queryResult.results) ? queryResult.results : [];
+      return parseRowsToDelta(rows, "d1", since);
+    }
 
-  let queryResult;
-  if (since > 0) {
-    queryResult = await db
-      .prepare("SELECT kind, item_key, payload, client_ts, server_ts, deleted FROM bkt_items WHERE server_ts > ? ORDER BY server_ts ASC")
-      .bind(since)
-      .all();
-  } else {
-    queryResult = await db
+    const queryResult = await db
       .prepare("SELECT kind, item_key, payload, client_ts, server_ts, deleted FROM bkt_items ORDER BY server_ts ASC")
       .all();
-  }
-
-  const rows = (queryResult && queryResult.results) ? queryResult.results : [];
-  return parseRowsToDelta(rows, "d1", maxTs);
+    const rows = (queryResult && queryResult.results) ? queryResult.results : [];
+    return parseRowsToDelta(rows, "d1", 0);
+  });
 }
 
 function toEpochMs(val, fallback = 0) {
@@ -253,51 +273,68 @@ function collectIncomingMutations(body) {
 }
 
 async function d1PostSync(db, body) {
-  await ensureD1Schema(db);
   const mutations = collectIncomingMutations(body);
   const since = Math.max(0, Number(body.since) || 0);
 
   if (mutations.length > 0) {
-    const maxRow = await db.prepare("SELECT COALESCE(MAX(server_ts), 0) AS max_ts FROM bkt_items").first();
-    let nextServerTs = Math.max(Date.now(), (Number(maxRow && maxRow.max_ts) || 0) + 1);
+    await withD1SchemaRetry(db, async () => {
+      const maxRow = await db.prepare("SELECT COALESCE(MAX(server_ts), 0) AS max_ts FROM bkt_items").first();
+      let nextServerTs = Math.max(Date.now(), (Number(maxRow && maxRow.max_ts) || 0) + 1);
 
-    const existingStmt = db.prepare("SELECT kind, item_key, client_ts, deleted FROM bkt_items");
-    const existingRes = await existingStmt.all();
-    const existingMap = new Map();
-    for (const r of (existingRes.results || [])) {
-      existingMap.set(`${r.kind}:${r.item_key}`, {
-        clientTs: Number(r.client_ts) || 0,
-        deleted: Number(r.deleted) === 1
-      });
-    }
-
-    const statements = [];
-    for (const mut of mutations) {
-      const compositeKey = `${mut.kind}:${mut.key}`;
-      const existing = existingMap.get(compositeKey);
-      // Do not revive a tombstone unless the incoming non-deleted write is strictly newer than deletion
-      if (existing && existing.deleted && mut.deleted === 0 && mut.clientTs <= existing.clientTs) {
-        continue;
+      const existingMap = new Map();
+      if (mutations.length <= 25) {
+        for (const mut of mutations) {
+          const row = await db
+            .prepare("SELECT kind, item_key, client_ts, deleted FROM bkt_items WHERE kind = ? AND item_key = ?")
+            .bind(mut.kind, mut.key)
+            .first();
+          if (row) {
+            existingMap.set(`${row.kind}:${row.item_key}`, {
+              clientTs: Number(row.client_ts) || 0,
+              deleted: Number(row.deleted) === 1
+            });
+          }
+        }
+      } else {
+        const existingRes = await db.prepare("SELECT kind, item_key, client_ts, deleted FROM bkt_items").all();
+        for (const r of (existingRes.results || [])) {
+          existingMap.set(`${r.kind}:${r.item_key}`, {
+            clientTs: Number(r.client_ts) || 0,
+            deleted: Number(r.deleted) === 1
+          });
+        }
       }
-      if (existing && existing.clientTs > mut.clientTs) {
-        continue;
-      }
-      const assignedServerTs = nextServerTs++;
-      existingMap.set(compositeKey, { clientTs: mut.clientTs, deleted: mut.deleted === 1 });
-      statements.push(
-        db.prepare(
-          "INSERT INTO bkt_items (kind, item_key, payload, client_ts, server_ts, deleted) " +
-          "VALUES (?, ?, ?, ?, ?, ?) " +
-          "ON CONFLICT(kind, item_key) DO UPDATE SET " +
-          "payload = excluded.payload, client_ts = excluded.client_ts, server_ts = excluded.server_ts, deleted = excluded.deleted"
-        ).bind(mut.kind, mut.key, mut.payload, mut.clientTs, assignedServerTs, mut.deleted)
-      );
-    }
 
-    // Batch in chunks of 50 to stay comfortably inside D1 SQL statement limits
-    for (let i = 0; i < statements.length; i += 50) {
-      await db.batch(statements.slice(i, i + 50));
-    }
+      const statements = [];
+      for (const mut of mutations) {
+        const compositeKey = `${mut.kind}:${mut.key}`;
+        const existing = existingMap.get(compositeKey);
+        if (existing && existing.deleted && mut.deleted === 0 && mut.clientTs <= existing.clientTs) {
+          continue;
+        }
+        if (existing && existing.clientTs > mut.clientTs) {
+          continue;
+        }
+        const assignedServerTs = nextServerTs++;
+        existingMap.set(compositeKey, { clientTs: mut.clientTs, deleted: mut.deleted === 1 });
+        statements.push(
+          db.prepare(
+            "INSERT INTO bkt_items (kind, item_key, payload, client_ts, server_ts, deleted) " +
+            "VALUES (?, ?, ?, ?, ?, ?) " +
+            "ON CONFLICT(kind, item_key) DO UPDATE SET " +
+            "payload = excluded.payload, client_ts = excluded.client_ts, server_ts = excluded.server_ts, deleted = excluded.deleted"
+          ).bind(mut.kind, mut.key, mut.payload, mut.clientTs, assignedServerTs, mut.deleted)
+        );
+      }
+
+      for (let i = 0; i < statements.length; i += 50) {
+        await db.batch(statements.slice(i, i + 50));
+      }
+
+      if (statements.length > 0) {
+        console.log(JSON.stringify({ message: "d1 sync applied", written: statements.length }));
+      }
+    });
   }
 
   return await d1GetDelta(db, since);
@@ -323,7 +360,7 @@ function kvSnapshotToDelta(snapshot, since) {
     rows.push(row);
   }
   rows.sort((a, b) => (Number(a.server_ts) || 0) - (Number(b.server_ts) || 0));
-  return parseRowsToDelta(rows, "kv", snapshot.serverTs);
+  return parseRowsToDelta(rows, "kv", since > 0 ? Math.max(since, snapshot.serverTs) : snapshot.serverTs);
 }
 
 async function kvPostSync(kv, body) {
@@ -363,7 +400,7 @@ async function kvPostSync(kv, body) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
@@ -371,21 +408,33 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const storageMode = getStorageMode(env);
+    const expectedKey = getExpectedKey(env);
 
     if (request.method === "GET" && path === "/") {
       return jsonResponse({
         ok: true,
         service: "BKT Cloudflare Real-Time Sync",
         storage: storageMode,
-        configured: storageMode !== "none"
+        configured: storageMode !== "none" && Boolean(expectedKey)
       });
     }
 
-    if (!isAuthorized(request, env)) {
+    if (!expectedKey) {
+      console.error(JSON.stringify({ message: "SYNC_KEY secret missing", path }));
+      return jsonResponse({
+        ok: false,
+        error: "Server SYNC_KEY secret not configured."
+      }, 500);
+    }
+
+    const providedKey = request.headers.get("X-Sync-Key") || "";
+    if (!(await verifySyncKey(providedKey, expectedKey))) {
+      console.error(JSON.stringify({ message: "unauthorized sync attempt", path }));
       return jsonResponse({ ok: false, error: "Invalid Sync Key. Check X-Sync-Key." }, 401);
     }
 
     if (storageMode === "none") {
+      console.error(JSON.stringify({ message: "storage binding missing", path }));
       return jsonResponse({
         ok: false,
         storage: "none",
@@ -429,6 +478,11 @@ export default {
 
       return jsonResponse({ ok: false, error: "Route not found" }, 404);
     } catch (err) {
+      console.error(JSON.stringify({
+        message: "sync request failed",
+        path,
+        error: err && err.message ? err.message : "Worker internal error"
+      }));
       return jsonResponse({
         ok: false,
         error: err && err.message ? err.message : "Worker internal error"

@@ -81,7 +81,7 @@ function saveBilty(docData) {
     docData.updatedAt = now;
     all[existingIndex] = { ...all[existingIndex], ...docData };
   } else {
-    docData.id = docData.id || "doc_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    docData.id = docData.id || `doc_${docType}_` + Date.now() + "_" + Math.floor(Math.random() * 10000);
     docData.createdAt = now;
     docData.updatedAt = now;
     all.push(docData);
@@ -141,16 +141,18 @@ function markNumberAsUsedManually(number, reason = "Marked used on physical pad"
     throw new Error(`Invalid ${docType === "lr" ? "CN" : "Challan"} Number`);
   }
 
-  // Check if already in documents
-  if (getBiltyByChallanNo(num, docType)) {
-    throw new Error(`${docType === "lr" ? "CN" : "Challan"} No. ${num} is already used in saved records.`);
+  // Check if already in documents (either Freight Memo or Lorry Receipt)
+  if (getBiltyByChallanNo(num, "memo") || getBiltyByChallanNo(num, "lr")) {
+    throw new Error(`Serial No. ${num} is already used in saved records.`);
   }
 
   const key = docType === "lr" ? STORAGE_KEYS.SKIPPED_LR_NUMBERS : STORAGE_KEYS.SKIPPED_NUMBERS;
-  const skipped = docType === "lr" ? getSkippedLrNumbers() : getSkippedNumbers();
+  const skippedMemo = getSkippedNumbers();
+  const skippedLr = getSkippedLrNumbers();
+  const skipped = docType === "lr" ? skippedLr : skippedMemo;
 
-  if (skipped.some(s => s.number === num)) {
-    throw new Error(`${docType === "lr" ? "CN" : "Challan"} No. ${num} is already marked as used.`);
+  if (skippedMemo.some(s => s.number === num) || skippedLr.some(s => s.number === num)) {
+    throw new Error(`Serial No. ${num} is already marked as used.`);
   }
 
   skipped.push({
@@ -178,59 +180,41 @@ function removeSkippedNumber(num, docType = "memo") {
   return true;
 }
 
+function getUnifiedStartNumber() {
+  const config = getConfig();
+  return parseInt(config.startingChallanNo, 10) || 101;
+}
+
 /**
- * Calculates next available Challan Number for Freight Memo:
- * Starting number (default 101) or max(all used/saved memo numbers) + 1
+ * Calculates unified next available Serial Number shared by Freight Memo & Lorry Receipt:
+ * Starting number (default 101) or max(all used/saved FM & LR serial numbers >= start, skipped numbers >= start) + 1
  */
 function getNextChallanNumber() {
-  const config = getConfig();
-  const starting = parseInt(config.startingChallanNo, 10) || 101;
+  const starting = getUnifiedStartNumber();
   const allBilties = getAllBilties();
-  const skipped = getSkippedNumbers();
+  const skipped = [...getSkippedNumbers(), ...getSkippedLrNumbers()];
 
   let maxNum = starting - 1;
 
   allBilties.forEach(b => {
     const type = b.docType || "memo";
-    if (type === "memo") {
-      const n = parseInt(b.challanNo, 10);
-      if (!isNaN(n) && n > maxNum) maxNum = n;
-    }
+    const n = parseInt(type === "lr" ? (b.cnNo || b.challanNo) : b.challanNo, 10);
+    if (!isNaN(n) && n >= starting && n > maxNum) maxNum = n;
   });
 
   skipped.forEach(s => {
     const n = parseInt(s.number, 10);
-    if (!isNaN(n) && n > maxNum) maxNum = n;
+    if (!isNaN(n) && n >= starting && n > maxNum) maxNum = n;
   });
 
   return maxNum + 1;
 }
 
 /**
- * Calculates next available CN Number for Lorry Receipt (LR):
- * Starting number (default 1) or max(all used/saved LR numbers) + 1
+ * Lorry Receipt uses the exact same shared Serial Number as Freight Memo
  */
 function getNextLrNumber() {
-  const config = getConfig();
-  const starting = parseInt(config.startingLrNo, 10) || 1;
-  const allBilties = getAllBilties();
-  const skipped = getSkippedLrNumbers();
-
-  let maxNum = starting - 1;
-
-  allBilties.forEach(b => {
-    if (b.docType === "lr") {
-      const n = parseInt(b.cnNo || b.challanNo, 10);
-      if (!isNaN(n) && n > maxNum) maxNum = n;
-    }
-  });
-
-  skipped.forEach(s => {
-    const n = parseInt(s.number, 10);
-    if (!isNaN(n) && n > maxNum) maxNum = n;
-  });
-
-  return maxNum + 1;
+  return getNextChallanNumber();
 }
 
 /**
@@ -258,14 +242,14 @@ function checkChallanNumberStatus(number, docType = "memo", excludeId = null) {
     };
   }
 
-  const skipped = docType === "lr" ? getSkippedLrNumbers() : getSkippedNumbers();
-  const existingSkipped = skipped.find(s => s.number === num);
+  const skippedAll = [...getSkippedNumbers(), ...getSkippedLrNumbers()];
+  const existingSkipped = skippedAll.find(s => s.number === num);
   if (existingSkipped) {
     return {
       isUsed: true,
       type: "manual",
       record: existingSkipped,
-      message: `${docType === "lr" ? "CN" : "Challan"} No. ${num} was marked as manually used (${existingSkipped.reason || 'Physical pad'}) on ${existingSkipped.date}`
+      message: `Serial No. ${num} was marked as manually used (${existingSkipped.reason || 'Physical pad'}) on ${existingSkipped.date}`
     };
   }
 

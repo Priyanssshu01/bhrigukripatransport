@@ -16,19 +16,61 @@ function renderHistoryView() {
   applyFiltersAndRender();
 }
 
+function getSerialGroupKey(record) {
+  const isLr = record && record.docType === "lr";
+  const rawNo = isLr ? (record.cnNo || record.challanNo) : (record && record.challanNo);
+  const num = parseInt(rawNo, 10);
+  return (!isNaN(num) && num > 0) ? `serial_${num}` : `id_${record && record.id}`;
+}
+
+function computeUniqueSerialFreightStats(records) {
+  const bySerial = new Map();
+  for (const r of (records || [])) {
+    if (!r) continue;
+    const key = getSerialGroupKey(r);
+    const existing = bySerial.get(key);
+    if (!existing) {
+      bySerial.set(key, r);
+    } else {
+      const exTs = Date.parse(existing.updatedAt || existing.createdAt || "") || 0;
+      const rTs = Date.parse(r.updatedAt || r.createdAt || "") || 0;
+      const exVal = parseFloat(String(existing.freightAmount || "").replace(/,/g, "")) || 0;
+      const rVal = parseFloat(String(r.freightAmount || "").replace(/,/g, "")) || 0;
+      if (rTs > exTs || (rTs === exTs && rVal > 0 && exVal === 0)) {
+        bySerial.set(key, r);
+      }
+    }
+  }
+
+  let totalFreight = 0;
+  for (const chosen of bySerial.values()) {
+    const val = parseFloat(String(chosen.freightAmount || "").replace(/,/g, ""));
+    if (!isNaN(val)) totalFreight += val;
+  }
+
+  return {
+    uniqueSerials: bySerial.size,
+    totalFreight
+  };
+}
+
 function updateSummaryStats(records) {
-  document.getElementById("stat-total-count").textContent = records.length;
+  const stats = computeUniqueSerialFreightStats(records);
+  const countEl = document.getElementById("stat-total-count");
+  if (countEl) {
+    countEl.innerHTML = `${stats.uniqueSerials} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">(${records.length} docs)</span>`;
+  }
 
-  const totalFreight = records.reduce((sum, r) => {
-    const val = parseFloat(r.freightAmount);
-    return sum + (isNaN(val) ? 0 : val);
-  }, 0);
-  document.getElementById("stat-total-freight").textContent = "₹ " + totalFreight.toLocaleString("en-IN");
+  document.getElementById("stat-total-freight").textContent = "₹ " + stats.totalFreight.toLocaleString("en-IN");
 
-  const nextMemo = getNextChallanNumber();
-  const nextLr = getNextLrNumber();
-  document.getElementById("stat-next-challan").textContent = `#${nextMemo} / #${nextLr}`;
-  document.getElementById("stat-skipped-count").textContent = getSkippedNumbers().length + getSkippedLrNumbers().length;
+  const nextSerial = getNextChallanNumber();
+  document.getElementById("stat-next-challan").textContent = `#${nextSerial}`;
+
+  const uniqueSkipped = new Set([
+    ...getSkippedNumbers().map(s => Number(s.number)),
+    ...getSkippedLrNumbers().map(s => Number(s.number))
+  ].filter(n => !isNaN(n) && n > 0));
+  document.getElementById("stat-skipped-count").textContent = uniqueSkipped.size;
 }
 
 function setupHistoryEventListeners() {
@@ -236,10 +278,25 @@ function printBiltyDirectly(id) {
 }
 
 function confirmDeleteBilty(id, docNo, docType = "memo") {
+  const otherType = docType === "lr" ? "memo" : "lr";
+  const serialNum = parseInt(docNo, 10);
+  const paired = (!isNaN(serialNum) && serialNum > 0) ? getBiltyByChallanNo(serialNum, otherType) : null;
   const label = docType === "lr" ? "LR CN No." : "Challan No.";
-  if (confirm(`Are you sure you want to DELETE ${label} ${docNo}?\n\nThis cannot be undone.`)) {
+  const msg = paired
+    ? `Are you sure you want to DELETE Serial No. ${docNo} (both Freight Memo & Lorry Receipt)?\n\nThis cannot be undone.`
+    : `Are you sure you want to DELETE ${label} ${docNo}?\n\nThis cannot be undone.`;
+  if (confirm(msg)) {
     deleteBilty(id);
-    showToast(`${label} ${docNo} deleted.`, "info");
+    if (paired && paired.id && paired.id !== id) {
+      deleteBilty(paired.id);
+      showToast(`Serial #${docNo} (Freight Memo & Lorry Receipt) deleted.`, "info");
+    } else {
+      showToast(`${label} ${docNo} deleted.`, "info");
+    }
     renderHistoryView();
   }
+}
+
+if (typeof window !== "undefined") {
+  window.renderHistoryTable = renderHistoryView;
 }

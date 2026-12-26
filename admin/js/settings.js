@@ -32,15 +32,17 @@ function loadSettingsUI() {
     highlightBankSelect.value = (activeConfig.highlightBankBox !== false) ? "true" : "false";
   }
   
-  // Memo Counter
-  document.getElementById("cfg-starting-challan").value = activeConfig.startingChallanNo || 101;
-  document.getElementById("cfg-next-calculated-number").textContent = getNextChallanNumber();
+  // Memo & LR Shared Serial Counter
+  const sharedStart = activeConfig.startingChallanNo || 101;
+  const sharedNext = getNextChallanNumber();
+  document.getElementById("cfg-starting-challan").value = sharedStart;
+  document.getElementById("cfg-next-calculated-number").textContent = sharedNext;
 
   // LR Counter & Terms
   const startingLrInput = document.getElementById("cfg-starting-lr");
-  if (startingLrInput) startingLrInput.value = activeConfig.startingLrNo || 1;
+  if (startingLrInput) startingLrInput.value = sharedStart;
   const nextLrSpan = document.getElementById("cfg-next-lr-number");
-  if (nextLrSpan) nextLrSpan.textContent = getNextLrNumber();
+  if (nextLrSpan) nextLrSpan.textContent = sharedNext;
 
   const lrPrintTermsSelect = document.getElementById("cfg-lr-print-terms");
   if (lrPrintTermsSelect) lrPrintTermsSelect.value = activeConfig.lrPrintTerms || "bottom";
@@ -70,8 +72,8 @@ function loadSettingsUI() {
     if (providerSelect) {
       providerSelect.value = activeProvider;
     }
-    if (cfUrlInput && cloudCfg.workerURL) {
-      cfUrlInput.value = cloudCfg.workerURL;
+    if (cfUrlInput) {
+      cfUrlInput.value = cloudCfg.workerURL || BKT_CLOUD.DEFAULT_WORKER_URL || "";
     }
     if (cfKeyInput) {
       cfKeyInput.value = cloudCfg.syncKey || "0142";
@@ -191,7 +193,7 @@ function setupSettingsEventListeners() {
     showToast("Reset to default logo. Click Save to apply.", "info");
   });
 
-  // Save Starting Challan Counter (Memo)
+  // Save Starting Challan Counter (Shared Serial for Memo & LR)
   document.getElementById("btn-save-counter-settings").addEventListener("click", () => {
     const val = parseInt(document.getElementById("cfg-starting-challan").value, 10);
     if (isNaN(val) || val <= 0) {
@@ -199,9 +201,15 @@ function setupSettingsEventListeners() {
       return;
     }
     activeConfig.startingChallanNo = val;
+    activeConfig.startingLrNo = val;
     saveConfig(activeConfig);
-    document.getElementById("cfg-next-calculated-number").textContent = getNextChallanNumber();
-    showToast("Starting challan number updated!", "success");
+    const nextShared = getNextChallanNumber();
+    document.getElementById("cfg-next-calculated-number").textContent = nextShared;
+    const lrStartIn = document.getElementById("cfg-starting-lr");
+    if (lrStartIn) lrStartIn.value = val;
+    const lrNextSpan = document.getElementById("cfg-next-lr-number");
+    if (lrNextSpan) lrNextSpan.textContent = nextShared;
+    showToast("Shared starting serial number updated for FM & LR!", "success");
   });
 
   // Save LR Configuration
@@ -210,15 +218,20 @@ function setupSettingsEventListeners() {
     btnSaveLr.addEventListener("click", () => {
       const lrVal = parseInt(document.getElementById("cfg-starting-lr").value, 10);
       if (isNaN(lrVal) || lrVal <= 0) {
-        alert("Please enter a valid starting LR CN number greater than 0");
+        alert("Please enter a valid starting Serial / CN number greater than 0");
         return;
       }
+      activeConfig.startingChallanNo = lrVal;
       activeConfig.startingLrNo = lrVal;
       activeConfig.lrPrintTerms = document.getElementById("cfg-lr-print-terms").value;
       activeConfig.lrTermsText = document.getElementById("cfg-lr-terms-text").value;
       saveConfig(activeConfig);
-      document.getElementById("cfg-next-lr-number").textContent = getNextLrNumber();
-      showToast("Lorry Receipt configuration saved!", "success");
+      const nextShared = getNextLrNumber();
+      const memoStartIn = document.getElementById("cfg-starting-challan");
+      if (memoStartIn) memoStartIn.value = lrVal;
+      document.getElementById("cfg-next-calculated-number").textContent = nextShared;
+      document.getElementById("cfg-next-lr-number").textContent = nextShared;
+      showToast("Lorry Receipt & shared serial configuration saved!", "success");
     });
   }
 
@@ -288,7 +301,7 @@ function setupSettingsEventListeners() {
     btnCopyWorker.addEventListener("click", async () => {
       const setFeedback = (msg, isErr) => setCloudSyncFeedback(msg, isErr);
       try {
-        const resp = await fetch("cloudflare-sync-worker.js?v=1.7.0", { cache: "no-store" });
+        const resp = await fetch("cloudflare-sync-worker.js?v=2.1.0", { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const code = await resp.text();
         if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {

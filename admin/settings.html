@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Settings &amp; Configuration - Bhrigu Kripa Transport</title>
   
-  <link rel="stylesheet" href="css/style.css?v=1.7.0">
-  <script src="js/auth.js?v=1.7.0"></script>
+  <link rel="stylesheet" href="css/style.css?v=2.1.0">
+  <script src="js/auth.js?v=2.1.0"></script>
 
   <style>
     .settings-container {
@@ -287,21 +287,21 @@
     <!-- Card 2B: Lorry Receipt (LR) Configuration -->
     <div class="settings-card">
       <h2 class="settings-section-title">📦 Lorry Receipt (LR) &amp; Consignment Note Settings</h2>
-      <p class="settings-section-desc">Configure independent CN numbering and print Terms &amp; Conditions for official Lorry Receipts.</p>
+      <p class="settings-section-desc">LR CN numbers stay automatically synced with your Freight Memo Serial Numbers, and you can configure print Terms &amp; Conditions below.</p>
 
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label" for="cfg-starting-lr">Starting CN Number</label>
-          <input type="number" id="cfg-starting-lr" class="form-control" value="1" style="font-size:16px; font-weight:bold;">
-          <div class="form-hint">Default start is 1 (completely independent from Freight Memo Challan counter).</div>
+          <label class="form-label" for="cfg-starting-lr">Starting Serial / CN Number</label>
+          <input type="number" id="cfg-starting-lr" class="form-control" value="101" style="font-size:16px; font-weight:bold;">
+          <div class="form-hint">Synced with Freight Memo Starting Serial Number (same serial for each receipt pair).</div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Next Available CN Number</label>
+          <label class="form-label">Next Available Serial / CN Number</label>
           <div style="font-size:22px; font-weight:900; color:var(--primary); padding-top:4px;" id="cfg-next-lr-number">
-            1
+            101
           </div>
-          <div class="form-hint">Auto-calculated: max(startingNo, saved LRs + 1, skipped LRs + 1)</div>
+          <div class="form-hint">Auto-calculated: max(startingNo, saved FM/LR + 1, skipped + 1)</div>
         </div>
       </div>
 
@@ -370,26 +370,24 @@
       <div id="cloud-panel-cloudflare">
         <div class="form-group" style="margin-bottom:12px;">
           <label class="form-label" for="cloud-cf-url">Cloudflare Sync Worker URL</label>
-          <input type="url" id="cloud-cf-url" class="form-control" placeholder="https://bkt-sync.your-subdomain.workers.dev">
+          <input type="url" id="cloud-cf-url" class="form-control" placeholder="https://bkt-sync.bhrigukripatransport-india.workers.dev" value="https://bkt-sync.bhrigukripatransport-india.workers.dev">
         </div>
 
         <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label" for="cloud-cf-key">Sync Security Key <span style="font-weight:400; color:var(--text-muted);">(must match SYNC_KEY or default 0142)</span></label>
+          <label class="form-label" for="cloud-cf-key">Sync Security Key <span style="font-weight:400; color:var(--text-muted);">(matches Cloudflare Secret SYNC_KEY)</span></label>
           <div style="display:flex; gap:8px; align-items:center;">
             <input type="password" id="cloud-cf-key" class="form-control" placeholder="0142" value="0142">
             <button type="button" class="btn btn-outline" id="btn-toggle-cf-key" style="white-space:nowrap;">👁️ Show</button>
           </div>
         </div>
 
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; margin-bottom:14px; font-size:12px; color:#334155; line-height:1.55;">
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 12px; margin-bottom:14px; font-size:12px; color:#14532d; line-height:1.55;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-            <strong style="color:#0f172a;">Quick Setup in Cloudflare Dashboard (<a href="https://dash.cloudflare.com/" target="_blank" style="color:var(--primary); text-decoration:underline;">dash.cloudflare.com</a>):</strong>
-            <button type="button" class="btn btn-outline" id="btn-copy-worker-code" style="padding:4px 10px; font-size:11px;">📋 Copy Worker Code</button>
+            <strong>✅ Live on Cloudflare Free Plan (₹0/month): <code>bkt-sync</code> + D1 <code>bkt-db</code></strong>
+            <button type="button" class="btn btn-outline" id="btn-copy-worker-code" style="padding:4px 10px; font-size:11px; background:#fff;">📋 Copy Worker Code</button>
           </div>
-          <div>1. Create a free <b>D1 SQL Database</b> (e.g. <code>bkt-db</code>) under <i>Storage &amp; Databases → D1</i>.</div>
-          <div>2. Create a <b>Worker</b> (e.g. <code>bkt-sync</code>), click <b>Edit Code</b>, paste the Worker Code above, and <b>Deploy</b>.</div>
-          <div>3. Open Worker <b>Settings → Bindings → Add → D1 Database</b>: Variable name <code>BKT_DB</code> → select <code>bkt-db</code> → <b>Deploy</b>.</div>
-          <div>4. Paste your Worker URL above on both Laptop &amp; Phone and click <b>⚡ Connect &amp; Enable Sync</b>.</div>
+          <div>Worker URL: <code>https://bkt-sync.bhrigukripatransport-india.workers.dev</code> (auto-enabled across Laptop &amp; Phone after unlock).</div>
+          <div style="color:#166534; font-size:11px; margin-top:2px;">Free quota: 100,000 requests/day &amp; 5M D1 reads/day — no paid tier or billing required.</div>
         </div>
       </div>
 
@@ -458,10 +456,10 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
   <!-- Scripts -->
-  <script src="js/config.js?v=1.7.0"></script>
-  <script src="js/number-to-words.js?v=1.7.0"></script>
-  <script src="js/storage.js?v=1.7.0"></script>
-  <script src="js/cloud-sync.js?v=1.7.0"></script>
-  <script src="js/settings.js?v=1.7.0"></script>
+  <script src="js/config.js?v=2.1.0"></script>
+  <script src="js/number-to-words.js?v=2.1.0"></script>
+  <script src="js/storage.js?v=2.1.0"></script>
+  <script src="js/cloud-sync.js?v=2.1.0"></script>
+  <script src="js/settings.js?v=2.1.0"></script>
 </body>
 </html>

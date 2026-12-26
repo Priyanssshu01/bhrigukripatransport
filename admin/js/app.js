@@ -250,7 +250,7 @@ function initNewLr() {
 
 function switchDocType(type) {
   const nextType = type === "lr" ? "lr" : "memo";
-  if (nextType !== currentDocType && isAutoSyncEnabled() && !activeBilty.id && !activeLr.id) {
+  if (nextType !== currentDocType && isAutoSyncEnabled()) {
     if (currentDocType === "memo") {
       readMemoStateFromForm();
     } else {
@@ -284,13 +284,17 @@ function applyDocTypeUI() {
     btnSyncDoc.textContent = currentDocType === "lr" ? "⇄ Copy to Memo" : "⇄ Copy to LR";
   }
 
+  const startSerial = (typeof getUnifiedStartNumber === "function")
+    ? getUnifiedStartNumber()
+    : (getConfig().startingChallanNo || 101);
+
   if (currentDocType === "memo") {
     if (tabMemo) tabMemo.classList.add("active");
     if (tabLr) tabLr.classList.remove("active");
     if (memoForm) memoForm.style.display = "flex";
     if (lrForm) lrForm.style.display = "none";
     if (paneTitle) paneTitle.textContent = "🚚 Freight Memo Entry Form";
-    if (indicatorText) indicatorText.textContent = "Standard Freight Memo (Challan starts at 101+)";
+    if (indicatorText) indicatorText.textContent = `Synced Freight Memo & LR (Shared Serial ${startSerial}+)`;
     if (btnSave) btnSave.textContent = "💾 Save Bilty";
 
     if (copyTabsContainer) {
@@ -307,8 +311,7 @@ function applyDocTypeUI() {
     if (memoForm) memoForm.style.display = "none";
     if (lrForm) lrForm.style.display = "flex";
     if (paneTitle) paneTitle.textContent = "📦 Lorry Receipt (LR) Entry Form";
-    const startLr = (getConfig().startingLrNo || 1);
-    if (indicatorText) indicatorText.textContent = `Official Lorry Receipt / Consignment Note (CN starts at ${startLr}+)`;
+    if (indicatorText) indicatorText.textContent = `Synced Lorry Receipt & Freight Memo (Shared Serial ${startSerial}+)`;
     if (btnSave) btnSave.textContent = "💾 Save Lorry Receipt";
 
     if (copyTabsContainer) {
@@ -346,19 +349,56 @@ function loadDocumentForEdit(id) {
   currentDocType = type;
 
   if (type === "lr") {
-    initNewBilty();
     activeLr = JSON.parse(JSON.stringify(item));
     activeLr.isTestPage = false;
+    const serial = parseInt(activeLr.cnNo || activeLr.challanNo, 10) || getNextLrNumber();
+    activeLr.cnNo = serial;
+    activeLr.challanNo = serial;
+
+    const pairedMemo = getBiltyByChallanNo(serial, "memo");
+    if (pairedMemo) {
+      activeBilty = JSON.parse(JSON.stringify(pairedMemo));
+      activeBilty.isTestPage = false;
+      activeBilty.challanNo = serial;
+    } else {
+      initNewBilty();
+      activeBilty.challanNo = serial;
+    }
+
+    if (isAutoSyncEnabled()) {
+      syncLrToMemo(activeLr);
+    }
     isLrNumberLocked = true;
-    fillLrFormFromState();
-    showToast(`Editing Lorry Receipt CN No. ${activeLr.cnNo || activeLr.challanNo}`, "info");
-  } else {
-    initNewLr();
-    activeBilty = JSON.parse(JSON.stringify(item));
-    activeBilty.isTestPage = false;
     isNumberLocked = true;
     fillMemoFormFromState();
-    showToast(`Editing Freight Memo Challan No. ${activeBilty.challanNo}`, "info");
+    fillLrFormFromState();
+    showToast(`Editing Synced Receipt #${serial} (LR & Freight Memo)`, "info");
+  } else {
+    activeBilty = JSON.parse(JSON.stringify(item));
+    activeBilty.isTestPage = false;
+    const serial = parseInt(activeBilty.challanNo, 10) || getNextChallanNumber();
+    activeBilty.challanNo = serial;
+
+    const pairedLr = getBiltyByChallanNo(serial, "lr");
+    if (pairedLr) {
+      activeLr = JSON.parse(JSON.stringify(pairedLr));
+      activeLr.isTestPage = false;
+      activeLr.cnNo = serial;
+      activeLr.challanNo = serial;
+    } else {
+      initNewLr();
+      activeLr.cnNo = serial;
+      activeLr.challanNo = serial;
+    }
+
+    if (isAutoSyncEnabled()) {
+      syncMemoToLr(activeBilty);
+    }
+    isNumberLocked = true;
+    isLrNumberLocked = true;
+    fillLrFormFromState();
+    fillMemoFormFromState();
+    showToast(`Editing Synced Receipt #${serial} (Freight Memo & LR)`, "info");
   }
 }
 
@@ -372,28 +412,40 @@ function loadDocumentForDuplicate(id) {
 
   const type = item.docType || "memo";
   currentDocType = type;
+  const nextSerial = getNextChallanNumber();
+  const todayStr = new Date().toISOString().slice(0, 10);
 
   if (type === "lr") {
     initNewBilty();
     activeLr = JSON.parse(JSON.stringify(item));
     activeLr.id = null;
-    activeLr.cnNo = getNextLrNumber();
-    activeLr.challanNo = activeLr.cnNo;
-    activeLr.date = new Date().toISOString().slice(0, 10);
+    activeLr.cnNo = nextSerial;
+    activeLr.challanNo = nextSerial;
+    activeLr.date = todayStr;
     activeLr.isTestPage = false;
     isLrNumberLocked = true;
+    isNumberLocked = true;
+    if (isAutoSyncEnabled()) {
+      syncLrToMemo(activeLr);
+    }
+    fillMemoFormFromState();
     fillLrFormFromState();
-    showToast(`Duplicated as new LR CN No. ${activeLr.cnNo}`, "info");
+    showToast(`Duplicated as new Serial No. #${nextSerial}`, "info");
   } else {
     initNewLr();
     activeBilty = JSON.parse(JSON.stringify(item));
     activeBilty.id = null;
-    activeBilty.challanNo = getNextChallanNumber();
-    activeBilty.date = new Date().toISOString().slice(0, 10);
+    activeBilty.challanNo = nextSerial;
+    activeBilty.date = todayStr;
     activeBilty.isTestPage = false;
     isNumberLocked = true;
+    isLrNumberLocked = true;
+    if (isAutoSyncEnabled()) {
+      syncMemoToLr(activeBilty);
+    }
+    fillLrFormFromState();
     fillMemoFormFromState();
-    showToast(`Duplicated as new Challan No. ${activeBilty.challanNo}`, "info");
+    showToast(`Duplicated as new Serial No. #${nextSerial}`, "info");
   }
 }
 
@@ -563,13 +615,25 @@ function cloneExtraItems(items) {
 
 function syncMemoToLr(sourceMemo = activeBilty) {
   if (!sourceMemo) return;
+  if (sourceMemo.challanNo) {
+    activeLr.cnNo = sourceMemo.challanNo;
+    activeLr.challanNo = sourceMemo.challanNo;
+  }
   activeLr.date = sourceMemo.date || activeLr.date;
   activeLr.from = sourceMemo.from || "";
   activeLr.to = sourceMemo.to || "";
   activeLr.consignor = sourceMemo.consignor || "";
   activeLr.consignee = sourceMemo.consignee || "";
   activeLr.consigneeAddress = sourceMemo.address || "";
-  activeLr.consignorGstin = sourceMemo.partyGstin || "";
+  if (!activeLr.consignorAddress || activeLr.consignorAddress === activeLr._lastSyncedAddress) {
+    activeLr.consignorAddress = sourceMemo.address || "";
+  }
+  activeLr._lastSyncedAddress = sourceMemo.address || "";
+  if (sourceMemo._gstinSource === "consignee" && !activeLr.consignorGstin) {
+    activeLr.consigneeGstin = sourceMemo.partyGstin || "";
+  } else {
+    activeLr.consignorGstin = sourceMemo.partyGstin || "";
+  }
   activeLr.vehicleNo = sourceMemo.truckNo || "";
   activeLr.truckNo = sourceMemo.truckNo || "";
   activeLr.invoiceNo = sourceMemo.invoiceNo || "";
@@ -597,18 +661,25 @@ function syncMemoToLr(sourceMemo = activeBilty) {
   activeLr.paymentType = mapPaymentMode(sourceMemo.paymentType || "TO PAY", "lr");
   activeLr.ownerName = sourceMemo.ownerName || "";
   activeLr.ownerPhone = sourceMemo.ownerPhone || "";
+  activeLr.ownerAddress = sourceMemo.ownerAddress || activeLr.ownerAddress || "";
   activeLr.driverName = sourceMemo.driverName || "";
   activeLr.driverLicense = sourceMemo.driverLicense || "";
+  activeLr.driverAddress = sourceMemo.driverAddress || activeLr.driverAddress || "";
 }
 
 function syncLrToMemo(sourceLr = activeLr) {
   if (!sourceLr) return;
+  const serial = sourceLr.cnNo || sourceLr.challanNo;
+  if (serial) {
+    activeBilty.challanNo = serial;
+  }
   activeBilty.date = sourceLr.date || activeBilty.date;
   activeBilty.from = sourceLr.from || "";
   activeBilty.to = sourceLr.to || "";
   activeBilty.consignor = sourceLr.consignor || "";
   activeBilty.consignee = sourceLr.consignee || "";
   activeBilty.address = sourceLr.consigneeAddress || sourceLr.consignorAddress || "";
+  activeBilty._gstinSource = (!sourceLr.consignorGstin && sourceLr.consigneeGstin) ? "consignee" : "consignor";
   activeBilty.partyGstin = sourceLr.consignorGstin || sourceLr.consigneeGstin || "";
   activeBilty.truckNo = sourceLr.vehicleNo || sourceLr.truckNo || "";
   activeBilty.invoiceNo = sourceLr.invoiceNo || "";
@@ -618,7 +689,7 @@ function syncLrToMemo(sourceLr = activeLr) {
   activeBilty.packages = sourceLr.packages || "";
   activeBilty.quantity = sourceLr.quantity || "";
   activeBilty.extraItems = cloneExtraItems(sourceLr.extraItems);
-  activeBilty.actualWeight = sourceLr.actualWeight || sourceLr.chargedWeight || "";
+  activeBilty.actualWeight = (sourceLr.actualWeight || sourceLr.chargedWeight || "").toString().replace(/\s*MT\s*$/i, "").trim();
   activeBilty.freightType = sourceLr.freightType || "PMT";
   activeBilty.ratePmt = sourceLr.ratePmt || "";
   activeBilty.guaranteeCharge = sourceLr.guaranteeCharge || "";
@@ -628,8 +699,10 @@ function syncLrToMemo(sourceLr = activeLr) {
   activeBilty.paymentType = mapPaymentMode(sourceLr.paymentType || "TO PAY", "memo");
   activeBilty.ownerName = sourceLr.ownerName || "";
   activeBilty.ownerPhone = sourceLr.ownerPhone || "";
+  if (sourceLr.ownerAddress !== undefined) activeBilty.ownerAddress = sourceLr.ownerAddress || "";
   activeBilty.driverName = sourceLr.driverName || "";
   activeBilty.driverLicense = sourceLr.driverLicense || "";
+  if (sourceLr.driverAddress !== undefined) activeBilty.driverAddress = sourceLr.driverAddress || "";
 }
 
 function loadDocumentForSyncedCopy(sourceId, targetType) {
@@ -640,14 +713,33 @@ function loadDocumentForSyncedCopy(sourceId, targetType) {
     showToast("Source record not found.", "error");
     return;
   }
+  const serial = parseInt(item.cnNo || item.challanNo, 10) || getNextChallanNumber();
+  const existingTarget = getBiltyByChallanNo(serial, targetType);
+
   if (targetType === "lr") {
-    syncMemoToLr(item);
-    fillLrFormFromState();
-    showToast(`Loaded Freight Memo #${item.challanNo} into Lorry Receipt CN #${activeLr.cnNo}`, "success");
-  } else {
-    syncLrToMemo(item);
+    activeBilty = JSON.parse(JSON.stringify(item));
+    activeBilty.challanNo = serial;
+    if (existingTarget) {
+      activeLr = JSON.parse(JSON.stringify(existingTarget));
+    }
+    activeLr.cnNo = serial;
+    activeLr.challanNo = serial;
+    syncMemoToLr(activeBilty);
     fillMemoFormFromState();
-    showToast(`Loaded Lorry Receipt CN #${item.cnNo || item.challanNo} into Freight Memo #${activeBilty.challanNo}`, "success");
+    fillLrFormFromState();
+    showToast(`Synced Receipt #${serial}: Freight Memo ➔ Lorry Receipt`, "success");
+  } else {
+    activeLr = JSON.parse(JSON.stringify(item));
+    activeLr.cnNo = serial;
+    activeLr.challanNo = serial;
+    if (existingTarget) {
+      activeBilty = JSON.parse(JSON.stringify(existingTarget));
+    }
+    activeBilty.challanNo = serial;
+    syncLrToMemo(activeLr);
+    fillLrFormFromState();
+    fillMemoFormFromState();
+    showToast(`Synced Receipt #${serial}: Lorry Receipt ➔ Freight Memo`, "success");
   }
 }
 
@@ -718,7 +810,7 @@ function readMemoStateFromForm() {
   activeBilty.balance = calculateMemoBalanceDue(activeBilty);
   updateMemoBalanceHint();
 
-  if (isAutoSyncEnabled() && !activeBilty.id && !activeLr.id) {
+  if (isAutoSyncEnabled()) {
     syncMemoToLr(activeBilty);
   }
 }
@@ -857,7 +949,18 @@ function readLrStateFromForm() {
 
   activeLr.freightAmount = lrFInput ? lrFInput.value.trim() : "";
   activeLr.advance = document.getElementById("field-lr-advance").value.trim();
-  activeLr.balanceFreight = document.getElementById("field-lr-balance").value.trim();
+  const lrBalEl = document.getElementById("field-lr-balance");
+  if (lrBalEl && document.activeElement !== lrBalEl) {
+    const fAmt = parseMoneyAmount(activeLr.freightAmount);
+    const gAmt = parseMoneyAmount(activeLr.guaranteeCharge);
+    const aAmt = parseMoneyAmount(activeLr.advance);
+    if (fAmt > 0 || gAmt > 0 || aAmt > 0) {
+      lrBalEl.value = String(Math.max(0, fAmt + gAmt - aAmt));
+    } else {
+      lrBalEl.value = "";
+    }
+  }
+  activeLr.balanceFreight = lrBalEl ? lrBalEl.value.trim() : "";
   activeLr.paymentType = document.getElementById("field-lr-payment-type").value;
 
   activeLr.insuranceType = document.getElementById("field-lr-insurance-type").value;
@@ -874,7 +977,7 @@ function readLrStateFromForm() {
   activeLr.ownerName = document.getElementById("field-lr-owner-name").value.trim();
   activeLr.ownerPhone = document.getElementById("field-lr-owner-phone").value.trim();
 
-  if (isAutoSyncEnabled() && !activeLr.id && !activeBilty.id) {
+  if (isAutoSyncEnabled()) {
     syncLrToMemo(activeLr);
   }
 }
@@ -998,7 +1101,7 @@ function setupEventListeners() {
         balEl.value = "";
         activeLr.balanceFreight = "";
       }
-      if (isAutoSyncEnabled() && !activeLr.id && !activeBilty.id) {
+      if (isAutoSyncEnabled()) {
         syncLrToMemo(activeLr);
       }
       validateLrNumberInput();
@@ -1407,8 +1510,8 @@ function handleSaveBilty() {
     return;
   }
 
-  // Check clash if new
-  if (!activeBilty.id && isChallanNumberUsed(activeBilty.challanNo, "memo")) {
+  // Check clash (always exclude current editing ID)
+  if (isChallanNumberUsed(activeBilty.challanNo, "memo", activeBilty.id)) {
     const nextAvail = getNextChallanNumber();
     if (confirm(`Challan No. ${activeBilty.challanNo} is already used!\n\nDo you want to automatically use the next available number: #${nextAvail}?`)) {
       activeBilty.challanNo = nextAvail;
@@ -1455,17 +1558,30 @@ function handleSaveBilty() {
   }
 
   populateAutocompleteDatalists();
-  if (isAutoSyncEnabled() && !activeLr.id) {
+  if (isAutoSyncEnabled()) {
     syncMemoToLr(saved);
-    showToast(`Freight Memo #${saved.challanNo} saved! Lorry Receipt tab is also synced.`, "success");
+    activeLr.docType = "lr";
+    activeLr.isTestPage = false;
+    activeLr.cnNo = saved.challanNo;
+    activeLr.challanNo = saved.challanNo;
+    if (!activeLr.id) {
+      const existingLr = getBiltyByChallanNo(saved.challanNo, "lr");
+      if (existingLr) activeLr.id = existingLr.id;
+    }
+    saveBilty(activeLr);
+    isLrNumberLocked = true;
+    showToast(`Serial #${saved.challanNo}: Freight Memo & Lorry Receipt synced and saved!`, "success");
   } else {
     showToast(`Freight Memo #${saved.challanNo} saved successfully!`, "success");
   }
   checkBackupReminder();
 
-  // Prepare next bilty
+  // Prepare next serial pair
   setTimeout(() => {
     initNewBilty();
+    if (isAutoSyncEnabled()) {
+      initNewLr();
+    }
     updateLivePreview();
     updateChallanPill();
   }, 600);
@@ -1506,7 +1622,7 @@ function handleSaveLr() {
     if (!confirm(`E-Way Bill No. "${activeLr.ewayBillNo}" must be 12 digits.\n\nSave anyway?`)) return;
   }
 
-  if (!activeLr.id && isChallanNumberUsed(activeLr.cnNo, "lr")) {
+  if (isChallanNumberUsed(activeLr.cnNo, "lr", activeLr.id)) {
     const nextAvail = getNextLrNumber();
     if (confirm(`CN No. ${activeLr.cnNo} is already used!\n\nDo you want to automatically use the next available CN No.: #${nextAvail}?`)) {
       activeLr.cnNo = nextAvail;
@@ -1526,10 +1642,46 @@ function handleSaveLr() {
   const btnUnlockLr = document.getElementById("btn-unlock-lr-number");
   if (btnUnlockLr) btnUnlockLr.textContent = "Change number";
 
+  // Auto-save parties & vehicles to autocomplete database
+  if (activeLr.consignor) {
+    saveParty({
+      name: activeLr.consignor,
+      gstin: activeLr.consignorGstin || "",
+      address: activeLr.consignorAddress || ""
+    });
+  }
+  if (activeLr.consignee) {
+    saveParty({
+      name: activeLr.consignee,
+      gstin: activeLr.consigneeGstin || "",
+      address: activeLr.consigneeAddress || ""
+    });
+  }
+  if (activeLr.vehicleNo || activeLr.truckNo) {
+    saveVehicle({
+      truckNo: activeLr.vehicleNo || activeLr.truckNo,
+      ownerName: activeLr.ownerName || "",
+      ownerPhone: activeLr.ownerPhone || "",
+      ownerAddress: activeLr.ownerAddress || "",
+      driverName: activeLr.driverName || "",
+      driverLicense: activeLr.driverLicense || ""
+    });
+  }
+
   populateAutocompleteDatalists();
-  if (isAutoSyncEnabled() && !activeBilty.id) {
+  if (isAutoSyncEnabled()) {
     syncLrToMemo(saved);
-    showToast(`Lorry Receipt CN #${saved.cnNo} saved! Freight Memo tab is also synced.`, "success");
+    const serial = saved.cnNo || saved.challanNo;
+    activeBilty.docType = "memo";
+    activeBilty.isTestPage = false;
+    activeBilty.challanNo = serial;
+    if (!activeBilty.id) {
+      const existingMemo = getBiltyByChallanNo(serial, "memo");
+      if (existingMemo) activeBilty.id = existingMemo.id;
+    }
+    saveBilty(activeBilty);
+    isNumberLocked = true;
+    showToast(`Serial #${serial}: Lorry Receipt & Freight Memo synced and saved!`, "success");
   } else {
     showToast(`Lorry Receipt CN #${saved.cnNo} saved successfully!`, "success");
   }
@@ -1537,6 +1689,9 @@ function handleSaveLr() {
 
   setTimeout(() => {
     initNewLr();
+    if (isAutoSyncEnabled()) {
+      initNewBilty();
+    }
     updateLivePreview();
     updateChallanPill();
   }, 600);
@@ -1979,10 +2134,10 @@ function generateSingleCopyHTML(copy, data, formattedDate, freightWords, config)
             <td class="col-desc-lbl">One Truck Load :</td>
             <td class="col-desc-val">
               <strong>${escapeHtml(data.oneTruckLoad || '')}</strong>
-              ${data.packages ? `<span style="margin-left:6px; font-size:9px; color:#111;">(${escapeHtml(data.packages)})</span>` : ''}
-              ${data.quantity ? `<span style="margin-left:6px; font-size:9px; color:#111;">Qty: <strong>${escapeHtml(data.quantity)}</strong></span>` : ''}
+              ${data.packages ? `<span style="margin-left:6px; font-size:11px; color:#111;">(${escapeHtml(data.packages)})</span>` : ''}
+              ${data.quantity ? `<span style="margin-left:6px; font-size:11px; color:#111;">Qty: <strong>${escapeHtml(data.quantity)}</strong></span>` : ''}
               ${data.extraItems && data.extraItems.length > 0 ? `
-                <div style="margin-top:2px; font-size:8.5px; line-height:1.2; border-top:0.75px dashed #94a3b8; padding-top:2px;">
+                <div style="margin-top:2px; font-size:10.5px; line-height:1.2; border-top:0.75px dashed #94a3b8; padding-top:2px;">
                   ${data.extraItems.map((it, i) => `<div>${i + 2}. ${escapeHtml(it.desc || '')} ${it.pkgs ? `(${escapeHtml(it.pkgs)})` : ''} ${it.qty ? `Qty: ${escapeHtml(it.qty)}` : ''} ${it.weight ? `Wt: ${escapeHtml(it.weight)} MT` : ''} ${it.ratePmt ? `@ ₹${it.ratePmt}/MT` : ''}</div>`).join('')}
                 </div>
               ` : ''}
@@ -1990,10 +2145,10 @@ function generateSingleCopyHTML(copy, data, formattedDate, freightWords, config)
             <td class="col-freight" rowspan="6">
               <div class="freight-cell-wrapper">
                 <div class="freight-amount-box">
-                  ${data.ratePmt ? `<div style="font-size:8.5px; font-weight:700; color:#111; margin-bottom:1px;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ''}
+                  ${data.ratePmt ? `<div style="font-size:10.5px; font-weight:700; color:#111; margin-bottom:1px;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ''}
                   <span class="freight-val">${data.freightAmount ? '₹ ' + formatIndianNumber(data.freightAmount) : ''}</span>
                   ${freightWords ? `<span class="freight-words">${escapeHtml(freightWords)}</span>` : ''}
-                  ${(parseMoneyAmount(data.advance) > 0 || parseMoneyAmount(data.guaranteeCharge) > 0) ? `<div style="font-size:8.5px; color:#b91c1c; font-weight:700; margin-top:1px;">Bal Due: ₹ ${formatIndianNumber(calculateMemoBalanceDue(data))}</div>` : ''}
+                  ${(parseMoneyAmount(data.advance) > 0 || parseMoneyAmount(data.guaranteeCharge) > 0) ? `<div style="font-size:11px; color:#b91c1c; font-weight:800; margin-top:1px;">Bal Due: ₹ ${formatIndianNumber(calculateMemoBalanceDue(data))}</div>` : ''}
                 </div>
                 <div class="actual-weight-box">
                   <span class="actual-weight-label">Actual Weight :</span>
@@ -2010,7 +2165,7 @@ function generateSingleCopyHTML(copy, data, formattedDate, freightWords, config)
           <tr>
             <td class="col-sl">2.</td>
             <td class="col-desc-lbl">Party GSTIN :</td>
-            <td class="col-desc-val party-gstin-cell">${escapeHtml(data.partyGstin || '')}</td>
+            <td class="col-desc-val party-gstin-cell">${escapeHtml((data.partyGstin || '').toUpperCase())}</td>
           </tr>
           <tr>
             <td class="col-sl">3.</td>
@@ -2061,12 +2216,14 @@ function generateSingleCopyHTML(copy, data, formattedDate, freightWords, config)
         </div>
       </div>
 
+      <div class="hindi-payment-note">नोट : वन विभाग की रशीद देख कर गाड़ी वाले को भुगतान कर देवें।</div>
+
       <!-- 9. Vehicle & Driver Bottom Details Section with Truck Illustration -->
       <div class="footer-details-grid">
         <div class="vehicle-left-col">
           <div class="mini-detail-row">
             <span class="mini-detail-label">Truck no.</span>
-            <span class="mini-detail-val">${truckNoVal}</span>
+            <span class="mini-detail-val truck-no-val">${truckNoVal}</span>
           </div>
           <div class="mini-detail-row">
             <span class="mini-detail-label">Owner's name</span>
@@ -2267,13 +2424,13 @@ function generateSingleCopyLrHTML(copy, data, formattedDate, freightWords, confi
           <div class="lr-party-header">CONSIGNOR (SENDER)</div>
           <div class="lr-party-name">${escapeHtml(data.consignor || "---")}</div>
           <div class="lr-party-addr">${escapeHtml(data.consignorAddress || "---")}</div>
-          <div class="lr-party-gstin">GSTIN: <strong>${escapeHtml(data.consignorGstin || "---")}</strong></div>
+          <div class="lr-party-gstin">GSTIN: <strong class="lr-gstin-val">${escapeHtml((data.consignorGstin || "---").toUpperCase())}</strong></div>
         </div>
         <div class="lr-party-cell">
           <div class="lr-party-header">CONSIGNEE (RECEIVER)</div>
           <div class="lr-party-name">${escapeHtml(data.consignee || "---")}</div>
           <div class="lr-party-addr">${escapeHtml(data.consigneeAddress || "---")}</div>
-          <div class="lr-party-gstin">GSTIN: <strong>${escapeHtml(data.consigneeGstin || "---")}</strong></div>
+          <div class="lr-party-gstin">GSTIN: <strong class="lr-gstin-val">${escapeHtml((data.consigneeGstin || "---").toUpperCase())}</strong></div>
         </div>
       </div>
 
@@ -2281,11 +2438,11 @@ function generateSingleCopyLrHTML(copy, data, formattedDate, freightWords, confi
       <div class="lr-transit-grid">
         <div class="lr-transit-cell">
           <span class="label">FROM ➔ TO (ROUTE)</span>
-          <span class="value">${escapeHtml(data.from || "---")} ➔ ${escapeHtml(data.to || "---")}</span>
+          <span class="value lr-route-val"><span class="lr-highlight-val">${escapeHtml(data.from || "---")}</span> <span class="lr-route-arrow">➔</span> <span class="lr-highlight-val">${escapeHtml(data.to || "---")}</span></span>
         </div>
         <div class="lr-transit-cell">
           <span class="label">VEHICLE / TRUCK NO.</span>
-          <span class="value">${escapeHtml(data.vehicleNo || data.truckNo || "---")}</span>
+          <span class="value lr-highlight-val lr-vehicle-val">${escapeHtml(data.vehicleNo || data.truckNo || "---")}</span>
         </div>
         <div class="lr-transit-cell">
           <span class="label">E-WAY BILL NO. &amp; VALIDITY</span>
@@ -2312,12 +2469,12 @@ function generateSingleCopyLrHTML(copy, data, formattedDate, freightWords, confi
           <tr class="lr-goods-row">
             <td style="text-align: center; font-weight:700;">
               ${escapeHtml(data.packages || "---")}
-              ${data.quantity ? `<div style="font-size:7pt; font-weight:700; color:#334155;">Qty: ${escapeHtml(data.quantity)}</div>` : ""}
+              ${data.quantity ? `<div style="font-size:8.5pt; font-weight:700; color:#334155;">Qty: ${escapeHtml(data.quantity)}</div>` : ""}
             </td>
             <td style="font-weight:700;">
               ${escapeHtml(data.descriptionOfGoods || "---")}
               ${data.extraItems && data.extraItems.length > 0 ? `
-                <div style="margin-top:2px; font-size:7pt; font-weight:600; border-top:0.75px dashed #94a3b8; padding-top:1.5px;">
+                <div style="margin-top:2px; font-size:8.5pt; font-weight:600; border-top:0.75px dashed #94a3b8; padding-top:1.5px;">
                   ${data.extraItems.map((it, i) => `<div>${i + 2}. ${escapeHtml(it.desc || '')} ${it.pkgs ? `(${escapeHtml(it.pkgs)})` : ''} ${it.qty ? `Qty: ${escapeHtml(it.qty)}` : ''} ${it.weight ? `Wt: ${escapeHtml(it.weight)} ${escapeHtml(data.weightUnit || "MT")}` : ''} ${it.ratePmt ? `@ ₹${it.ratePmt}/MT` : ''}</div>`).join('')}
                 </div>
               ` : ""}
@@ -2338,13 +2495,13 @@ function generateSingleCopyLrHTML(copy, data, formattedDate, freightWords, confi
         <div class="lr-financial-cell lr-freight-cell">
           <span class="label">FREIGHT AMOUNT</span>
           <span class="val">${data.freightAmount ? "₹ " + formatIndianNumber(data.freightAmount) : "---"}</span>
-          ${data.ratePmt ? `<div style="font-size:6.8pt; font-weight:700; color:#1e293b;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ""}
+          ${data.ratePmt ? `<div style="font-size:8.2pt; font-weight:700; color:#1e293b;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ""}
           ${freightWords ? `<div class="lr-freight-words">${escapeHtml(freightWords)}</div>` : ""}
         </div>
         <div class="lr-financial-cell">
           <span class="label">ADVANCE / GUARANTEE</span>
           <span class="val">${data.advance ? "₹ " + formatIndianNumber(data.advance) : "₹ 0"}</span>
-          ${parseMoneyAmount(data.guaranteeCharge) > 0 ? `<div style="font-size:6.8pt; font-weight:700; color:#111;">Guarantee: +₹ ${formatIndianNumber(data.guaranteeCharge)}</div>` : ""}
+          ${parseMoneyAmount(data.guaranteeCharge) > 0 ? `<div style="font-size:8.2pt; font-weight:700; color:#111;">Guarantee: +₹ ${formatIndianNumber(data.guaranteeCharge)}</div>` : ""}
         </div>
         <div class="lr-financial-cell">
           <span class="label">BALANCE FREIGHT</span>
@@ -2414,13 +2571,15 @@ function generateSingleCopyLrHTML(copy, data, formattedDate, freightWords, confi
           <span>Consignor / Booking Clerk</span>
         </div>
         <div class="lr-sig-box" style="text-align:right;">
-          <div style="font-size:7.5pt; text-transform:uppercase; margin-bottom:2px; font-weight:800;">FOR ${escapeHtml(config.companyName || "BHRIGU KRIPA TRANSPORT")}</div>
+          <div style="font-size:9pt; text-transform:uppercase; margin-bottom:2px; font-weight:800;">FOR ${escapeHtml(config.companyName || "BHRIGU KRIPA TRANSPORT")}</div>
           <div class="lr-sig-line lr-sig-line-signed">
             <img src="${escapeHtml(config.managerSignPath || MANAGER_SIGN_DATA_URI)}" alt="Authorized Signatory" class="lr-manager-sign-img">
           </div>
           <span>Authorized Signatory</span>
         </div>
       </div>
+
+      <div class="hindi-payment-note">नोट : वन विभाग की रशीद देख कर गाड़ी वाले को भुगतान कर देवें।</div>
     </div>
   `;
 }
@@ -2483,12 +2642,13 @@ async function handleDownloadPDF() {
 function updateChallanPill() {
   const lbl = document.getElementById("header-next-label");
   const pill = document.getElementById("header-next-challan");
+  const nextSerial = getNextChallanNumber();
   if (currentDocType === "lr") {
-    if (lbl) lbl.textContent = "Next CN No.:";
-    if (pill) pill.textContent = getNextLrNumber();
+    if (lbl) lbl.textContent = "Next CN / Serial:";
+    if (pill) pill.textContent = nextSerial;
   } else {
-    if (lbl) lbl.textContent = "Next Challan:";
-    if (pill) pill.textContent = getNextChallanNumber();
+    if (lbl) lbl.textContent = "Next Challan / Serial:";
+    if (pill) pill.textContent = nextSerial;
   }
 }
 
@@ -2565,13 +2725,9 @@ function handleMarkNumberUsedManually() {
   try {
     markNumberAsUsedManually(num, reason, docType);
     closeModal("modal-mark-manual");
-    const label = docType === "lr" ? "CN No." : "Challan No.";
-    showToast(`${label} ${num} marked as used manually.`, "success");
-    if (docType === "lr") {
-      initNewLr();
-    } else {
-      initNewBilty();
-    }
+    showToast(`Serial No. ${num} marked as used manually (FM & LR counter updated).`, "success");
+    initNewLr();
+    initNewBilty();
     updateLivePreview();
     updateChallanPill();
   } catch (e) {

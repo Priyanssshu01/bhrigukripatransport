@@ -153,6 +153,7 @@ const BKT_AUTH = {
       if (BKT_AUTH.authenticate(val)) {
         overlay.style.opacity = "0";
         overlay.style.transition = "opacity 0.2s ease";
+        window.dispatchEvent(new CustomEvent("bkt:authenticated"));
         setTimeout(() => {
           overlay.remove();
           BKT_AUTH.attachLockBtn();
