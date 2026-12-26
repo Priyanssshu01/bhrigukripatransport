@@ -301,7 +301,7 @@ function setupSettingsEventListeners() {
     btnCopyWorker.addEventListener("click", async () => {
       const setFeedback = (msg, isErr) => setCloudSyncFeedback(msg, isErr);
       try {
-        const resp = await fetch("cloudflare-sync-worker.js?v=2.1.0", { cache: "no-store" });
+        const resp = await fetch("cloudflare-sync-worker.js?v=2.3.0", { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const code = await resp.text();
         if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {

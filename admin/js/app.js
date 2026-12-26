@@ -2134,10 +2134,10 @@ function generateSingleCopyHTML(copy, data, formattedDate, freightWords, config)
             <td class="col-desc-lbl">One Truck Load :</td>
             <td class="col-desc-val">
               <strong>${escapeHtml(data.oneTruckLoad || '')}</strong>
-              ${data.packages ? `<span style="margin-left:6px; font-size:11px; color:#111;">(${escapeHtml(data.packages)})</span>` : ''}
-              ${data.quantity ? `<span style="margin-left:6px; font-size:11px; color:#111;">Qty: <strong>${escapeHtml(data.quantity)}</strong></span>` : ''}
+              ${data.packages ? `<span style="margin-left:6px; font-size:12px; color:#111;">(${escapeHtml(data.packages)})</span>` : ''}
+              ${data.quantity ? `<span style="margin-left:6px; font-size:12px; color:#111;">Qty: <strong>${escapeHtml(data.quantity)}</strong></span>` : ''}
               ${data.extraItems && data.extraItems.length > 0 ? `
-                <div style="margin-top:2px; font-size:10.5px; line-height:1.2; border-top:0.75px dashed #94a3b8; padding-top:2px;">
+                <div style="margin-top:2px; font-size:11px; line-height:1.18; border-top:0.75px dashed #94a3b8; padding-top:2px;">
                   ${data.extraItems.map((it, i) => `<div>${i + 2}. ${escapeHtml(it.desc || '')} ${it.pkgs ? `(${escapeHtml(it.pkgs)})` : ''} ${it.qty ? `Qty: ${escapeHtml(it.qty)}` : ''} ${it.weight ? `Wt: ${escapeHtml(it.weight)} MT` : ''} ${it.ratePmt ? `@ ₹${it.ratePmt}/MT` : ''}</div>`).join('')}
                 </div>
               ` : ''}
@@ -2145,10 +2145,10 @@ function generateSingleCopyHTML(copy, data, formattedDate, freightWords, config)
             <td class="col-freight" rowspan="6">
               <div class="freight-cell-wrapper">
                 <div class="freight-amount-box">
-                  ${data.ratePmt ? `<div style="font-size:10.5px; font-weight:700; color:#111; margin-bottom:1px;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ''}
+                  ${data.ratePmt ? `<div style="font-size:11.5px; font-weight:700; color:#111; margin-bottom:1px;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ''}
                   <span class="freight-val">${data.freightAmount ? '₹ ' + formatIndianNumber(data.freightAmount) : ''}</span>
                   ${freightWords ? `<span class="freight-words">${escapeHtml(freightWords)}</span>` : ''}
-                  ${(parseMoneyAmount(data.advance) > 0 || parseMoneyAmount(data.guaranteeCharge) > 0) ? `<div style="font-size:11px; color:#b91c1c; font-weight:800; margin-top:1px;">Bal Due: ₹ ${formatIndianNumber(calculateMemoBalanceDue(data))}</div>` : ''}
+                  ${(parseMoneyAmount(data.advance) > 0 || parseMoneyAmount(data.guaranteeCharge) > 0) ? `<div style="font-size:12px; color:#b91c1c; font-weight:800; margin-top:1px;">Bal Due: ₹ ${formatIndianNumber(calculateMemoBalanceDue(data))}</div>` : ''}
                 </div>
                 <div class="actual-weight-box">
                   <span class="actual-weight-label">Actual Weight :</span>
@@ -2469,12 +2469,12 @@ function generateSingleCopyLrHTML(copy, data, formattedDate, freightWords, confi
           <tr class="lr-goods-row">
             <td style="text-align: center; font-weight:700;">
               ${escapeHtml(data.packages || "---")}
-              ${data.quantity ? `<div style="font-size:8.5pt; font-weight:700; color:#334155;">Qty: ${escapeHtml(data.quantity)}</div>` : ""}
+              ${data.quantity ? `<div style="font-size:7.8pt; font-weight:700; color:#334155;">Qty: ${escapeHtml(data.quantity)}</div>` : ""}
             </td>
             <td style="font-weight:700;">
               ${escapeHtml(data.descriptionOfGoods || "---")}
               ${data.extraItems && data.extraItems.length > 0 ? `
-                <div style="margin-top:2px; font-size:8.5pt; font-weight:600; border-top:0.75px dashed #94a3b8; padding-top:1.5px;">
+                <div style="margin-top:2px; font-size:7.8pt; font-weight:600; border-top:0.75px dashed #94a3b8; padding-top:1.5px;">
                   ${data.extraItems.map((it, i) => `<div>${i + 2}. ${escapeHtml(it.desc || '')} ${it.pkgs ? `(${escapeHtml(it.pkgs)})` : ''} ${it.qty ? `Qty: ${escapeHtml(it.qty)}` : ''} ${it.weight ? `Wt: ${escapeHtml(it.weight)} ${escapeHtml(data.weightUnit || "MT")}` : ''} ${it.ratePmt ? `@ ₹${it.ratePmt}/MT` : ''}</div>`).join('')}
                 </div>
               ` : ""}
@@ -2495,13 +2495,13 @@ function generateSingleCopyLrHTML(copy, data, formattedDate, freightWords, confi
         <div class="lr-financial-cell lr-freight-cell">
           <span class="label">FREIGHT AMOUNT</span>
           <span class="val">${data.freightAmount ? "₹ " + formatIndianNumber(data.freightAmount) : "---"}</span>
-          ${data.ratePmt ? `<div style="font-size:8.2pt; font-weight:700; color:#1e293b;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ""}
+          ${data.ratePmt ? `<div style="font-size:7.6pt; font-weight:700; color:#1e293b;">Rate: ₹ ${formatIndianNumber(data.ratePmt)} / MT</div>` : ""}
           ${freightWords ? `<div class="lr-freight-words">${escapeHtml(freightWords)}</div>` : ""}
         </div>
         <div class="lr-financial-cell">
           <span class="label">ADVANCE / GUARANTEE</span>
           <span class="val">${data.advance ? "₹ " + formatIndianNumber(data.advance) : "₹ 0"}</span>
-          ${parseMoneyAmount(data.guaranteeCharge) > 0 ? `<div style="font-size:8.2pt; font-weight:700; color:#111;">Guarantee: +₹ ${formatIndianNumber(data.guaranteeCharge)}</div>` : ""}
+          ${parseMoneyAmount(data.guaranteeCharge) > 0 ? `<div style="font-size:7.6pt; font-weight:700; color:#111;">Guarantee: +₹ ${formatIndianNumber(data.guaranteeCharge)}</div>` : ""}
         </div>
         <div class="lr-financial-cell">
           <span class="label">BALANCE FREIGHT</span>
@@ -2571,7 +2571,7 @@ function generateSingleCopyLrHTML(copy, data, formattedDate, freightWords, confi
           <span>Consignor / Booking Clerk</span>
         </div>
         <div class="lr-sig-box" style="text-align:right;">
-          <div style="font-size:9pt; text-transform:uppercase; margin-bottom:2px; font-weight:800;">FOR ${escapeHtml(config.companyName || "BHRIGU KRIPA TRANSPORT")}</div>
+          <div style="font-size:8.2pt; text-transform:uppercase; margin-bottom:2px; font-weight:800;">FOR ${escapeHtml(config.companyName || "BHRIGU KRIPA TRANSPORT")}</div>
           <div class="lr-sig-line lr-sig-line-signed">
             <img src="${escapeHtml(config.managerSignPath || MANAGER_SIGN_DATA_URI)}" alt="Authorized Signatory" class="lr-manager-sign-img">
           </div>
